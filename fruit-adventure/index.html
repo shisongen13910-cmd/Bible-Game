@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣灵果子大冒险 · 主日学绘本桌游</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 全屏庆祝礼花 Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+  <!-- ==================== 一、温暖绘本开局大厅 ==================== -->
+  <div id="lobby-screen" class="lobby-screen">
+    <div class="lobby-card">
+      <div class="lobby-top-nav">
+        <a href="../index.html" class="pill-link-btn">← 返回游戏大厅</a>
+        <div class="lobby-top-actions">
+          <button type="button" id="btn-lobby-gallery" class="pill-btn warm-btn">📖 圣经绘本图鉴</button>
+          <button type="button" id="btn-lobby-rules" class="pill-btn">❓ 玩法说明</button>
+        </div>
+      </div>
+
+      <header class="lobby-header">
+        <div class="title-fruits-row">🍎 🍊 🍐 🍌 🍑 🍓 🍇 🍒 🫐</div>
+        <h1>圣灵果子大冒险</h1>
+        <p class="lobby-subtitle">看绘本 · 听故事 · 集齐圣灵的九种果子！</p>
+      </header>
+
+      <div class="lobby-grid">
+        <!-- 左栏：玩法快捷设置 -->
+        <section class="lobby-col">
+          <div class="setting-block">
+            <div class="setting-title">🎮 选择游玩方式</div>
+            <div class="mode-cards-row" id="play-mode-group">
+              <button type="button" class="mode-card active" data-mode="classroom">
+                <span class="mc-icon">🏫</span>
+                <span class="mc-name">课堂多人分组</span>
+                <small>2~4 队大屏同乐 · 含拍手互动</small>
+              </button>
+              <button type="button" class="mode-card" data-mode="solo">
+                <span class="mc-icon">🧒</span>
+                <span class="mc-name">单人绘本冒险</span>
+                <small>1 位小朋友 + 萌萌电脑伙伴</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row-2">
+            <div class="setting-block">
+              <div class="setting-title">👥 小队数量</div>
+              <div class="chip-group" id="team-count-group">
+                <button type="button" class="chip-btn" data-count="2">2 队</button>
+                <button type="button" class="chip-btn" data-count="3">3 队</button>
+                <button type="button" class="chip-btn active" data-count="4">4 队</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-title">🏆 胜利目标</div>
+              <div class="chip-group" id="goal-group">
+                <button type="button" class="chip-btn active" data-goal="5">
+                  🌟 5 颗果子<small>课堂快玩</small>
+                </button>
+                <button type="button" class="chip-btn" data-goal="9">
+                  🌈 全部 9 颗<small>完整绘本</small>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-title">🌈 题目难度（适配全龄混班）</div>
+            <div class="chip-group diff-grid" id="difficulty-group">
+              <button type="button" class="chip-btn active" data-diff="mixed">
+                🌈 混龄混合<small>全班通用推荐</small>
+              </button>
+              <button type="button" class="chip-btn" data-diff="sprout">
+                🌱 萌芽档<small>4~6岁纯看图</small>
+              </button>
+              <button type="button" class="chip-btn" data-diff="grow">
+                🌿 成长档<small>6~9岁经典</small>
+              </button>
+              <button type="button" class="chip-btn" data-diff="hero">
+                🌟 精兵档<small>9~12岁进阶</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block classroom-toggle-box">
+            <label class="toggle-switch-row">
+              <div>
+                <div class="setting-title" style="margin-bottom:2px;">🎵 开启“课堂欢乐互动格”</div>
+                <small class="muted-tip">开启后踩到音符格会触发全班拍手、模仿小动物、小祷告；关闭则变为单人绘本宝箱</small>
+              </div>
+              <input type="checkbox" id="toggle-classroom-cards" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 右栏：Q 版圣经主角选择 -->
+        <section class="lobby-col">
+          <div class="setting-title">👑 选择每队的 Q 版圣经小主角</div>
+          <div id="team-slots-container" class="team-slots-grid">
+            <!-- JS 动态渲染 2~4 支小队卡片 -->
+          </div>
+        </section>
+      </div>
+
+      <footer class="lobby-footer">
+        <button type="button" id="btn-start-adventure" class="btn-storybook-primary btn-hero-start">
+          🌈 出发！去摘圣灵果子！
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== 二、主游戏童话舞台 ==================== -->
+  <div id="game-stage" class="game-stage hidden">
+
+    <!-- 顶部阳光状态栏 -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" id="btn-back-lobby" class="mini-pill-btn" title="返回设置">🏠 设置</button>
+        <a href="../index.html" class="mini-pill-btn" title="回到总游戏大厅">🎮 大厅</a>
+        <div class="round-pill" id="hud-round-pill">第 1 回合</div>
+      </div>
+
+      <div class="top-bar-center">
+        <div id="hud-turn-banner" class="turn-banner">
+          <img id="hud-turn-avatar" class="turn-mini-avatar" src="assets/char_david.jpg" alt="当前小主角" />
+          <span>轮到 <strong id="hud-turn-name">红苹果队</strong> 掷骰子！</span>
+        </div>
+        <div id="hud-goal-pill" class="goal-pill">🏆 目标：5 颗圣灵果子</div>
+      </div>
+
+      <div class="top-bar-right">
+        <button type="button" id="btn-open-gallery" class="mini-pill-btn warm-btn">📖 绘本图鉴</button>
+        <button type="button" id="btn-toggle-voice" class="mini-icon-btn" title="开启/关闭语音朗读">🔊</button>
+        <button type="button" id="btn-toggle-bgm" class="mini-icon-btn" title="开启/关闭背景音乐">🎵</button>
+        <button type="button" id="btn-open-rules" class="mini-icon-btn" title="查看玩法说明">❓</button>
+      </div>
+    </header>
+
+    <!-- 中间三栏主体：左队面板 | 中央手绘童话大地图 | 右队面板 -->
+    <main class="stage-main">
+      <aside id="left-teams-col" class="teams-side-col"></aside>
+
+      <section class="board-center-stage">
+        <div id="map-aspect-frame" class="map-aspect-frame">
+          <img src="assets/map_board.jpg" alt="圣灵果子童话地图" class="map-bg-image" />
+
+          <!-- 棋盘中央柔和实时播报条（悬浮在湖泊上方，不遮景） -->
+          <div id="map-live-bubble" class="map-live-bubble">
+            🌈 欢迎来到《圣灵果子大冒险》，点击下方大骰子出发吧！
+          </div>
+
+          <!-- 24 个沿着手绘小路精准分布的踏脚石节点 -->
+          <div id="board-tiles-layer" class="board-tiles-layer"></div>
+
+          <!-- Q 版主角头像棋子层 -->
+          <div id="board-tokens-layer" class="board-tokens-layer"></div>
+        </div>
+      </section>
+
+      <aside id="right-teams-col" class="teams-side-col"></aside>
+    </main>
+
+    <!-- 底部阳光骰子控制台 -->
+    <footer class="bottom-dock">
+      <div class="dock-inner">
+        <div id="dice-visual" class="dice-visual" title="点击掷骰子">🎲</div>
+        <button type="button" id="btn-roll-dice" class="btn-storybook-primary btn-roll-big">
+          🎲 掷出大骰子！(空格)
+        </button>
+        <div class="dock-legend">
+          <span>📖 画卷</span>
+          <span>🍎 九果子</span>
+          <span>✨ 奇遇</span>
+          <span id="legend-classroom-tag">🎵 互动</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 三、全屏绘本事件弹窗 ==================== -->
+
+  <!-- 1. 通用大型绘本弹窗（用于圣经故事、九果子情景、恩典奇遇、课堂互动、绘本宝箱） -->
+  <div id="modal-storybook" class="modal-backdrop hidden">
+    <div class="storybook-modal-card" id="storybook-modal-card">
+      <div class="sb-modal-top">
+        <span id="sb-tag-badge" class="sb-tag-badge">📖 圣经画卷</span>
+        <h2 id="sb-title" class="sb-title">挪亚方舟与彩虹</h2>
+        <button type="button" id="btn-speak-again" class="btn-speak-big" title="再听一遍朗读">
+          🔊 再听一遍
+        </button>
+      </div>
+
+      <!-- 核心大画框：占据最大视觉空间！ -->
+      <div id="sb-art-stage" class="sb-art-stage">
+        <!-- 由 renderStorybookArtHTML() 动态填入高清真图或精绘水彩 SVG -->
+      </div>
+
+      <!-- 极简大字语音文本 -->
+      <p id="sb-prompt-text" class="sb-prompt-text">看这幅画！是谁创造了太阳、小鸟、小羊和全世界？</p>
+
+      <!-- 选项区 / 宝箱区 / 互动按钮区 -->
+      <div id="sb-interaction-area" class="sb-interaction-area"></div>
+
+      <!-- 答题/事件结果反馈区 -->
+      <div id="sb-feedback-box" class="sb-feedback-box hidden">
+        <div id="sb-feedback-title" class="sb-feedback-title">🌟 答对啦！真棒！</div>
+        <p id="sb-feedback-desc" class="sb-feedback-desc"></p>
+        <div id="sb-feedback-reward" class="sb-feedback-reward"></div>
+      </div>
+
+      <div class="sb-modal-footer">
+        <button type="button" id="btn-sb-continue" class="btn-storybook-primary hidden">
+          ✨ 开心收下，继续前进！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 自由挑选圣灵果子弹窗（踩起点或好牧人奇遇时触发） -->
+  <div id="modal-pick-fruit" class="modal-backdrop hidden">
+    <div class="small-storybook-modal">
+      <div class="small-modal-header">
+        <span class="sb-tag-badge tag-fruit">🌈 特别恩典奖励</span>
+        <h2 id="pick-fruit-title">请选一颗你最想要的圣灵果子！</h2>
+      </div>
+      <div id="pick-fruit-grid" class="pick-fruit-grid"></div>
+    </div>
+  </div>
+
+  <!-- 3. 我的圣经绘本图鉴弹窗（支持老师全览展示模式） -->
+  <div id="modal-gallery" class="modal-backdrop hidden">
+    <div class="gallery-modal-card">
+      <div class="gallery-header">
+        <div>
+          <h2>📖 我的圣经绘本图鉴</h2>
+          <p class="muted-tip">点开画卡看大图、听故事！主日学老师可开启展示模式直接讲故事</p>
+        </div>
+        <div class="gallery-header-controls">
+          <label class="teacher-preview-toggle">
+            <input type="checkbox" id="toggle-teacher-preview" />
+            <span>👩‍🏫 老师展示全览</span>
+          </label>
+          <button type="button" id="btn-close-gallery" class="pill-btn">✕ 关闭</button>
+        </div>
+      </div>
+
+      <div class="gallery-tabs">
+        <button type="button" class="gallery-tab active" data-tab="stories">📖 圣经故事 (12)</button>
+        <button type="button" class="gallery-tab" data-tab="fruits">🍎 圣灵九果子 (9)</button>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- 4. 图鉴大图全屏欣赏窗 -->
+  <div id="modal-gallery-viewer" class="modal-backdrop hidden">
+    <div class="storybook-modal-card viewer-card">
+      <div class="sb-modal-top">
+        <span id="gv-badge" class="sb-tag-badge">📖 圣经绘本</span>
+        <h2 id="gv-title" class="sb-title">挪亚方舟</h2>
+        <button type="button" id="btn-gv-speak" class="btn-speak-big">🔊 听故事</button>
+      </div>
+      <div id="gv-art-stage" class="sb-art-stage"></div>
+      <p id="gv-desc" class="sb-prompt-text"></p>
+      <div id="gv-ref" class="gv-ref-pill"></div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btn-close-gv" class="btn-storybook-primary">返回图鉴</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 极简图解玩法说明弹窗 -->
+  <div id="modal-rules" class="modal-backdrop hidden">
+    <div class="small-storybook-modal rules-card">
+      <div class="small-modal-header">
+        <span class="sb-tag-badge">📜 10 秒看懂怎么玩</span>
+        <h2>《圣灵果子大冒险》小指南</h2>
+      </div>
+      <div class="rules-visual-list">
+        <div class="rule-row"><span class="rule-ico">🎲</span><div><strong>掷大骰子走小路</strong>：点击大骰子或按空格键，Q 版圣经小主角就会沿着童话小路蹦蹦跳跳前进！</div></div>
+        <div class="rule-row"><span class="rule-ico">📖</span><div><strong>圣经画卷格</strong>：看精美绘本图、听语音提问，答对就能结出一颗闪亮的圣灵果子！答错也有温柔鼓励和星星哦！</div></div>
+        <div class="rule-row"><span class="rule-ico">🍎</span><div><strong>圣灵果子情景格</strong>：遇到生活小情景，选出有爱心、合神心意的行动，直接点亮对应的圣灵果子！</div></div>
+        <div class="rule-row"><span class="rule-ico">✨</span><div><strong>恩典奇遇 & 欢乐互动</strong>：触发彩虹祝福、五饼二鱼大分享、再掷一次，或全班拍手欢呼赢果子！</div></div>
+        <div class="rule-row"><span class="rule-ico">🌈</span><div><strong>快乐赢奖</strong>：率先集齐目标数量（5 颗或全部 9 颗）圣灵果子的小队夺冠，所有小朋友都能获得专属荣誉奖章！</div></div>
+      </div>
+      <div class="sb-modal-footer">
+        <button type="button" id="btn-close-rules" class="btn-storybook-primary">我明白啦！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 彩虹终局颁奖弹窗 -->
+  <div id="modal-victory" class="modal-backdrop hidden">
+    <div class="victory-modal-card">
+      <div class="victory-crown">👑🌈👑</div>
+      <h2 id="victory-headline">太棒啦！红苹果队集齐圣灵果子啦！</h2>
+      <p class="victory-verse">“圣灵所结的果子，就是仁爱、喜乐、和平、忍耐、恩慈、良善、信实、温柔、节制。” —— 加拉太书 5:22-23</p>
+      <div id="victory-podium" class="victory-podium"></div>
+      <div class="victory-actions">
+        <button type="button" id="btn-victory-gallery" class="pill-btn warm-btn">📖 欣赏解锁的绘本</button>
+        <button type="button" id="btn-play-again" class="btn-storybook-primary">🌈 再来一局！</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="illustrations.js"></script>
+  <script src="data.js"></script>
+  <script src="voices/voice_map.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

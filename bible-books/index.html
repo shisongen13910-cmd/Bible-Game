@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣经故事宝库 · 主日学书卷互动学院</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bb-confetti" class="bb-confetti"></canvas>
+
+  <!-- ==================== 顶部阳光导航栏 ==================== -->
+  <header class="bb-topbar">
+    <div class="tb-left">
+      <a href="../index.html" class="tb-pill-btn">← 大厅</a>
+      <button type="button" id="btn-home-shelf" class="tb-brand-btn">
+        <span class="brand-ico">📚</span>
+        <span>圣经故事宝库</span>
+      </button>
+    </div>
+
+    <div class="tb-center">
+      <div class="tb-stars-pill" id="global-stars-pill">⭐ 已收集 0 / 1050 颗勋章星</div>
+    </div>
+
+    <div class="tb-right">
+      <button type="button" id="btn-toggle-scoreboard" class="tb-pill-btn classroom-btn">🏫 课堂计分板</button>
+      <button type="button" id="btn-toggle-voice" class="tb-icon-btn" title="开启/关闭语音朗读">🔊</button>
+      <div class="bgm-wrap">
+        <button type="button" id="btn-toggle-bgm" class="tb-icon-btn" title="开启/关闭背景音乐">🎵</button>
+        <div class="bgm-popover">
+          <span>音乐</span>
+          <input type="range" id="bgm-vol-slider" min="0" max="1" step="0.02" value="0.35" />
+          <span id="bgm-vol-pct">35%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 可一键展开/收起的课堂红蓝队计分板 ==================== -->
+  <section id="classroom-scoreboard" class="classroom-bar hidden">
+    <div class="cb-team cb-red">
+      <span class="cb-badge">🔴</span>
+      <input type="text" id="red-team-name" class="cb-name-input" value="喜乐红队" maxlength="10" />
+      <button type="button" class="cb-step-btn" data-team="red" data-delta="-1">−</button>
+      <strong id="red-team-score" class="cb-score">0</strong>
+      <button type="button" class="cb-step-btn plus" data-team="red" data-delta="1">+1</button>
+    </div>
+
+    <div class="cb-center-tools">
+      <span class="cb-vs">VS</span>
+      <button type="button" id="btn-cb-celebrate" class="cb-mini-btn">🎉 颁奖礼花</button>
+      <button type="button" id="btn-cb-reset" class="cb-mini-btn">🔄 清零</button>
+    </div>
+
+    <div class="cb-team cb-blue">
+      <span class="cb-badge">🔵</span>
+      <input type="text" id="blue-team-name" class="cb-name-input" value="平安蓝队" maxlength="10" />
+      <button type="button" class="cb-step-btn" data-team="blue" data-delta="-1">−</button>
+      <strong id="blue-team-score" class="cb-score">0</strong>
+      <button type="button" class="cb-step-btn plus" data-team="blue" data-delta="1">+1</button>
+    </div>
+  </section>
+
+  <!-- ==================== 主内容容器 ==================== -->
+  <main class="bb-main">
+
+    <!-- 视图 1：圣经书卷总书架 -->
+    <section id="view-bookshelf" class="bb-view">
+      <div class="hero-banner">
+        <div class="hero-avatars">
+          <img src="assets/char_david.jpg" alt="小大卫" />
+          <img src="assets/char_noah.jpg" alt="小挪亚" />
+          <img src="assets/char_esther.jpg" alt="小以斯帖" />
+          <img src="assets/char_daniel.jpg" alt="小但以理" />
+        </div>
+        <h1>打开圣经书卷，边玩边听好故事！</h1>
+        <p>按圣经书卷实际章节完整编排 · 每则故事包含【📖 亚伯拉罕有声绘本 + 🎮 专属小游戏 + ⭐ 3档闯关问答】</p>
+        <div class="shelf-search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="search" id="shelf-search-input" class="shelf-search-input"
+                 placeholder="全本66卷搜索故事、人物或经文（如：创世记、挪亚、以利亚、诗篇23、神就是爱、全副军装、启示录）..." />
+          <button type="button" id="btn-clear-search" class="search-clear-btn hidden" title="清除搜索">✕</button>
+        </div>
+        <div class="testament-tabs" id="testament-tabs">
+          <button type="button" class="t-tab active" data-filter="all" id="tab-all">🏆 全本 66 卷 (350 故事)</button>
+          <button type="button" class="t-tab" data-filter="old" id="tab-old">📜 旧约 39 卷 (200 故事)</button>
+          <button type="button" class="t-tab" data-filter="new" id="tab-new">✝️ 新约 27 卷 (150 故事)</button>
+        </div>
+      </div>
+
+      <div id="search-results-section" class="search-results-section hidden">
+        <div class="search-results-header">
+          <strong id="search-results-title">找到相关故事</strong>
+          <button type="button" id="btn-close-search-results" class="bb-btn-soft">返回全部书卷</button>
+        </div>
+        <div id="search-results-grid" class="stories-grid"></div>
+      </div>
+
+      <div id="books-grid" class="books-grid"></div>
+
+      <div class="future-shelf-note" id="future-shelf-note">
+        🏆 <strong>全本圣经 66 卷大满贯！</strong>目前已按圣经正典完整收录旧约 39 卷（200 故事）+ 新约 27 卷（150 故事），总计 350 个章节故事 × 1,050 道分层问答，全套配备亚伯拉罕离线语音与书卷学院背景音乐！
+      </div>
+    </section>
+
+    <!-- 视图 2：单卷书内的故事列表 -->
+    <section id="view-book-detail" class="bb-view hidden">
+      <div class="breadcrumb-row">
+        <button type="button" id="btn-back-to-shelf" class="bb-btn-soft">← 返回全部书卷</button>
+        <div class="book-header-meta">
+          <span id="bd-icon" class="bd-icon">🌍</span>
+          <div>
+            <h2 id="bd-name">创世记</h2>
+            <p id="bd-tagline" class="bd-tagline"></p>
+          </div>
+        </div>
+        <div class="bd-right-tools">
+          <div id="bd-progress-pill" class="tb-stars-pill">⭐ 本卷进度：0 / 54</div>
+          <div class="book-filter-pills" id="book-filter-pills">
+            <button type="button" class="bf-pill active" data-bfilter="all">全部故事</button>
+            <button type="button" class="bf-pill" data-bfilter="todo">待满星</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="book-stories-grid" class="stories-grid"></div>
+    </section>
+
+    <!-- 视图 3：故事三步互动舞台 -->
+    <section id="view-story-studio" class="bb-view hidden">
+      <div class="studio-top-row">
+        <button type="button" id="btn-back-to-book" class="bb-btn-soft">← 返回本卷故事</button>
+        <div class="studio-title-wrap">
+          <span id="st-book-badge" class="st-book-badge">创世记</span>
+          <h2 id="st-story-title">创世七天</h2>
+          <span id="st-story-ref" class="st-ref">创世记 1:1 - 2:3</span>
+        </div>
+        <div class="studio-stars-box" id="st-story-stars">☆☆☆</div>
+      </div>
+
+      <!-- 三步学习导航选项卡（既支持顺畅通关，也支持老师课堂自由切换！） -->
+      <nav class="studio-steps-nav" id="studio-steps-nav">
+        <button type="button" class="step-tab active" data-step="story">
+          <span class="st-num">1</span>
+          <span>📖 绘本听故事</span>
+          <span class="st-done-mark" id="mark-story"></span>
+        </button>
+        <button type="button" class="step-tab" data-step="game">
+          <span class="st-num">2</span>
+          <span>🎮 玩专属小游戏</span>
+          <span class="st-done-mark" id="mark-game"></span>
+        </button>
+        <button type="button" class="step-tab" data-step="quiz">
+          <span class="st-num">3</span>
+          <span>⭐ 趣味闯关问答</span>
+          <span class="st-done-mark" id="mark-quiz"></span>
+        </button>
+      </nav>
+
+      <!-- Step 1: 有声绘本小剧场 -->
+      <div id="panel-story" class="studio-panel">
+        <div class="storybook-theatre">
+          <div class="theatre-art-col">
+            <div id="theatre-art-box" class="theatre-art-box"></div>
+            <div class="verse-ribbon" id="theatre-verse-ribbon"></div>
+          </div>
+          <div class="theatre-text-col">
+            <div class="page-top-meta">
+              <span id="story-page-tag" class="page-tag">第 1 页</span>
+              <button type="button" id="btn-read-page" class="bb-btn-speak">🔊 朗读本页</button>
+            </div>
+            <p id="story-page-text" class="story-page-text"></p>
+            <div class="page-dots" id="story-page-dots"></div>
+            <div class="page-controls">
+              <button type="button" id="btn-prev-page" class="bb-btn-soft">⬅️ 上一页</button>
+              <button type="button" id="btn-next-page" class="bb-btn-gold">下一页 ➡️</button>
+              <button type="button" id="btn-go-game" class="bb-btn-green hidden">🎮 去玩专属小游戏！</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: 专属互动小游戏 -->
+      <div id="panel-game" class="studio-panel hidden">
+        <div class="game-panel-header">
+          <div>
+            <h3 id="mg-title" class="mg-title">🧩 创世小画家</h3>
+            <p id="mg-instruction" class="mg-instruction"></p>
+          </div>
+          <div class="game-header-btns">
+            <button type="button" id="btn-speak-game-tip" class="bb-btn-speak">🔊 听玩法</button>
+            <button type="button" id="btn-replay-game" class="bb-btn-soft">🔄 重玩一次</button>
+          </div>
+        </div>
+
+        <div id="minigame-mount" class="minigame-mount"></div>
+
+        <div id="mg-win-banner" class="mg-win-banner hidden">
+          <div class="mg-win-text" id="mg-win-text">🎉 通关成功！点亮小游戏勋章星！</div>
+          <button type="button" id="btn-go-quiz" class="bb-btn-gold">⭐ 下一步：趣味问答挑战！</button>
+        </div>
+      </div>
+
+      <!-- Step 3: 3 档分级趣味问答 -->
+      <div id="panel-quiz" class="studio-panel hidden">
+        <div class="quiz-tier-bar">
+          <span class="tier-label">🌈 选择适合小朋友的难度：</span>
+          <div class="tier-chips" id="quiz-tier-chips">
+            <button type="button" class="tier-btn active" data-tier="sprout">🌱 萌芽档 (4~6岁)</button>
+            <button type="button" class="tier-btn" data-tier="grow">🌿 成长档 (6~9岁)</button>
+            <button type="button" class="tier-btn" data-tier="hero">🌟 精兵档 (9~12岁)</button>
+          </div>
+          <button type="button" id="btn-speak-quiz" class="bb-btn-speak">🔊 读题目</button>
+        </div>
+
+        <div class="quiz-stage-box">
+          <div id="quiz-mini-art" class="quiz-mini-art"></div>
+          <div class="quiz-right-col">
+            <h3 id="quiz-question-text" class="quiz-question-text"></h3>
+            <div id="quiz-options-box" class="quiz-options-box"></div>
+            <div id="quiz-feedback" class="quiz-feedback hidden">
+              <div id="qf-title" class="qf-title"></div>
+              <div id="qf-verse" class="qf-verse"></div>
+              <div id="qf-classroom-award" class="qf-classroom-award hidden">
+                <span>🏫 课堂快捷加分：</span>
+                <button type="button" class="qf-team-btn red" data-award="red">🔴 红队 +1</button>
+                <button type="button" class="qf-team-btn blue" data-award="blue">🔵 蓝队 +1</button>
+              </div>
+              <div class="qf-next-row">
+                <button type="button" id="btn-try-next-tier" class="bb-btn-soft">🌟 挑战下一档难度</button>
+                <button type="button" id="btn-next-story" class="bb-btn-green">➡️ 下一个故事</button>
+                <button type="button" id="btn-finish-story" class="bb-btn-gold">📚 返回本卷故事列表</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="art.js"></script>
+  <script src="data/registry.js"></script>
+  <!-- 旧约全 39 卷（严格按圣经正典顺序排列 · 共 200 个故事） -->
+  <script src="data/book_genesis.js"></script>
+  <script src="data/book_exodus.js"></script>
+  <script src="data/book_leviticus.js"></script>
+  <script src="data/book_numbers.js"></script>
+  <script src="data/book_deuteronomy.js"></script>
+  <script src="data/book_joshua.js"></script>
+  <script src="data/book_judges.js"></script>
+  <script src="data/book_ruth.js"></script>
+  <script src="data/book_samuel1.js"></script>
+  <script src="data/book_samuel2.js"></script>
+  <script src="data/book_kings1.js"></script>
+  <script src="data/book_kings2.js"></script>
+  <script src="data/book_chronicles1.js"></script>
+  <script src="data/book_chronicles2.js"></script>
+  <script src="data/book_ezra.js"></script>
+  <script src="data/book_nehemiah.js"></script>
+  <script src="data/book_esther.js"></script>
+  <script src="data/book_job.js"></script>
+  <script src="data/book_psalms.js"></script>
+  <script src="data/book_proverbs.js"></script>
+  <script src="data/book_ecclesiastes.js"></script>
+  <script src="data/book_song.js"></script>
+  <script src="data/book_isaiah.js"></script>
+  <script src="data/book_jeremiah.js"></script>
+  <script src="data/book_lamentations.js"></script>
+  <script src="data/book_ezekiel.js"></script>
+  <script src="data/book_daniel.js"></script>
+  <script src="data/book_hosea.js"></script>
+  <script src="data/book_joel.js"></script>
+  <script src="data/book_amos.js"></script>
+  <script src="data/book_obadiah.js"></script>
+  <script src="data/book_jonah.js"></script>
+  <script src="data/book_micah.js"></script>
+  <script src="data/book_nahum.js"></script>
+  <script src="data/book_habakkuk.js"></script>
+  <script src="data/book_zephaniah.js"></script>
+  <script src="data/book_haggai.js"></script>
+  <script src="data/book_zechariah.js"></script>
+  <script src="data/book_malachi.js"></script>
+  <!-- 新约全 27 卷（严格按圣经正典顺序排列 · 共 150 个故事） -->
+  <script src="data/book_matthew.js"></script>
+  <script src="data/book_mark.js"></script>
+  <script src="data/book_luke.js"></script>
+  <script src="data/book_john.js"></script>
+  <script src="data/book_acts.js"></script>
+  <script src="data/book_romans.js"></script>
+  <script src="data/book_corinthians1.js"></script>
+  <script src="data/book_corinthians2.js"></script>
+  <script src="data/book_galatians.js"></script>
+  <script src="data/book_ephesians.js"></script>
+  <script src="data/book_philippians.js"></script>
+  <script src="data/book_colossians.js"></script>
+  <script src="data/book_thessalonians1.js"></script>
+  <script src="data/book_thessalonians2.js"></script>
+  <script src="data/book_timothy1.js"></script>
+  <script src="data/book_timothy2.js"></script>
+  <script src="data/book_titus.js"></script>
+  <script src="data/book_philemon.js"></script>
+  <script src="data/book_hebrews.js"></script>
+  <script src="data/book_james.js"></script>
+  <script src="data/book_peter1.js"></script>
+  <script src="data/book_peter2.js"></script>
+  <script src="data/book_john1.js"></script>
+  <script src="data/book_john2.js"></script>
+  <script src="data/book_john3.js"></script>
+  <script src="data/book_jude.js"></script>
+  <script src="data/book_revelation.js"></script>
+  <script src="voices/voice_map.js"></script>
+  <script src="minigames.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
