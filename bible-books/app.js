@@ -9,8 +9,9 @@ const VOICE_ROLE_KEY = "bible_books_voice_role_v1";
 const VOICE_ROLES = {
   abraham: {
     id: "abraham",
+    icon: "👴",
     name: "亚伯拉罕",
-    mapScript: "voices/voice_map.js?v=3",
+    mapScript: "voices/voice_map.js?v=4",
     greeting: "平安！我是亚伯拉罕爷爷，让我们一起翻开奇妙的圣经故事吧！",
     fallbackPref: ["yunjian", "yunyang", "kangkang", "danny", "yunxi", "wanlung"],
     fallbackAvoid: ["huihui", "yaoyao", "xiaoxiao", "xiaoyi", "hsiaochen", "ting-ting"],
@@ -19,8 +20,9 @@ const VOICE_ROLES = {
   },
   maria: {
     id: "maria",
+    icon: "🌸",
     name: "玛利亚",
-    mapScript: "voices_maria/voice_map.js?v=3",
+    mapScript: "voices_maria/voice_map.js?v=4",
     greeting: "你好呀，我是玛利亚姐姐，今天由我温柔地陪你一起听圣经好故事吧！",
     fallbackPref: ["xiaoxiao", "hsiaochen", "ting-ting", "meijia", "yaoyao", "huihui", "xiaoyi"],
     fallbackAvoid: ["yunjian", "yunyang", "kangkang", "danny", "yunxi"],
@@ -401,14 +403,26 @@ function updateGlobalStarsPill() {
 
 // ==================== 四、初始化与全局绑定 ====================
 
+function syncVoicePickerUI() {
+  const cfg = VOICE_ROLES[appState.voiceRole] || VOICE_ROLES.abraham;
+  const icoEl = document.getElementById("vp-current-ico");
+  const nameEl = document.getElementById("vp-current-name");
+  if (icoEl) icoEl.textContent = cfg.icon;
+  if (nameEl) nameEl.textContent = cfg.name;
+  document.querySelectorAll("#voice-picker-menu .vp-option").forEach(btn => {
+    const active = btn.dataset.voice === cfg.id;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-checked", active ? "true" : "false");
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   loadProgress();
   try {
     const savedRole = localStorage.getItem(VOICE_ROLE_KEY);
     if (savedRole && VOICE_ROLES[savedRole]) appState.voiceRole = savedRole;
   } catch (e) {}
-  const roleSel = document.getElementById("voice-role-select");
-  if (roleSel) roleSel.value = appState.voiceRole;
+  syncVoicePickerUI();
   if (appState.voiceRole !== "abraham") ensureVoicePackLoaded(appState.voiceRole);
   bindGlobalEvents();
   updateShelfSummaryCounts();
@@ -492,22 +506,44 @@ function bindGlobalEvents() {
     });
   });
 
-  // 音色角色切换（亚伯拉罕 / 玛利亚）
-  const voiceRoleSelect = document.getElementById("voice-role-select");
-  if (voiceRoleSelect) {
-    voiceRoleSelect.addEventListener("change", async (e) => {
-      const nextRole = e.target.value;
-      if (!VOICE_ROLES[nextRole]) return;
-      appState.voiceRole = nextRole;
-      try { localStorage.setItem(VOICE_ROLE_KEY, nextRole); } catch (err) {}
-      if (!appState.voiceEnabled) {
-        appState.voiceEnabled = true;
-        const vBtn = document.getElementById("btn-toggle-voice");
-        if (vBtn) vBtn.textContent = "🔊";
-      }
-      playSfx("tap");
-      await ensureVoicePackLoaded(nextRole);
-      speak(VOICE_ROLES[nextRole].greeting);
+  // 音色角色自定义绘本弹层切换（亚伯拉罕 / 玛利亚）
+  const vpWrap = document.getElementById("voice-picker-wrap");
+  const vpBtn = document.getElementById("btn-voice-picker");
+  const vpMenu = document.getElementById("voice-picker-menu");
+  const closeVoiceMenu = () => {
+    if (!vpWrap || !vpMenu || !vpBtn) return;
+    vpWrap.classList.remove("open");
+    vpMenu.classList.add("hidden");
+    vpBtn.setAttribute("aria-expanded", "false");
+  };
+  if (vpBtn && vpMenu && vpWrap) {
+    vpBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = vpMenu.classList.contains("hidden");
+      vpMenu.classList.toggle("hidden", !willOpen);
+      vpWrap.classList.toggle("open", willOpen);
+      vpBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    vpMenu.querySelectorAll(".vp-option").forEach(optBtn => {
+      optBtn.addEventListener("click", async () => {
+        const nextRole = optBtn.dataset.voice;
+        closeVoiceMenu();
+        if (!VOICE_ROLES[nextRole]) return;
+        appState.voiceRole = nextRole;
+        try { localStorage.setItem(VOICE_ROLE_KEY, nextRole); } catch (err) {}
+        syncVoicePickerUI();
+        if (!appState.voiceEnabled) {
+          appState.voiceEnabled = true;
+          const vBtn = document.getElementById("btn-toggle-voice");
+          if (vBtn) vBtn.textContent = "🔊";
+        }
+        playSfx("tap");
+        await ensureVoicePackLoaded(nextRole);
+        speak(VOICE_ROLES[nextRole].greeting);
+      });
+    });
+    document.addEventListener("click", (e) => {
+      if (!vpWrap.contains(e.target)) closeVoiceMenu();
     });
   }
 

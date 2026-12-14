@@ -11,6 +11,7 @@ const FA_VOICE_ROLE_KEY = "fruit_adventure_voice_role_v1";
 const FA_VOICE_ROLES = {
   abraham: {
     id: "abraham",
+    icon: "👴",
     name: "亚伯拉罕",
     greeting: "平安！我是亚伯拉罕爷爷，让我们一起踏上圣灵果子大冒险吧！",
     fallbackPref: ["yunjian", "yunyang", "kangkang", "danny", "yunxi", "wanlung"],
@@ -20,6 +21,7 @@ const FA_VOICE_ROLES = {
   },
   maria: {
     id: "maria",
+    icon: "🌸",
     name: "玛利亚",
     greeting: "你好呀，我是玛利亚姐姐，今天由我温柔地陪你一起听圣经好故事吧！",
     fallbackPref: ["xiaoxiao", "hsiaochen", "ting-ting", "meijia", "yaoyao", "huihui"],
@@ -29,6 +31,7 @@ const FA_VOICE_ROLES = {
   },
   david: {
     id: "david",
+    icon: "🎸",
     name: "大卫",
     greeting: "哈喽小伙伴！我是大卫哥哥，让我们带着满满的勇气和喜乐一起出发吧！",
     fallbackPref: ["yunxi", "yunyang", "yunjian", "kangkang", "wanlung"],
@@ -38,6 +41,7 @@ const FA_VOICE_ROLES = {
   },
   esther: {
     id: "esther",
+    icon: "🦋",
     name: "以斯帖",
     greeting: "大家好呀！我是以斯帖姐姐，快来一起打开精彩闪亮的圣经绘本吧！",
     fallbackPref: ["xiaoyi", "xiaoxiao", "hsiaochen", "ting-ting", "yaoyao"],
@@ -468,31 +472,72 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => { pickRoleFallbackVoice(); };
 }
 
+function syncFaVoicePickers() {
+  const cfg = FA_VOICE_ROLES[state.voiceRole] || FA_VOICE_ROLES.abraham;
+  document.querySelectorAll(".fa-vp-wrap").forEach(wrap => {
+    const ico = wrap.querySelector(".fa-vp-ico");
+    const name = wrap.querySelector(".fa-vp-name");
+    if (ico) ico.textContent = cfg.icon;
+    if (name) name.textContent = cfg.name;
+    wrap.querySelectorAll(".fa-vp-opt").forEach(opt => {
+      opt.classList.toggle("active", opt.dataset.voice === cfg.id);
+    });
+  });
+}
+
 function initVoiceRoleSelectors() {
   try {
     const saved = localStorage.getItem(FA_VOICE_ROLE_KEY);
     if (saved && FA_VOICE_ROLES[saved]) state.voiceRole = saved;
   } catch (e) {}
-  const sels = [
-    document.getElementById("lobby-voice-role"),
-    document.getElementById("hud-voice-role")
-  ].filter(Boolean);
-  sels.forEach(s => { s.value = state.voiceRole; });
-  sels.forEach(sel => {
-    sel.addEventListener("change", (e) => {
-      const roleId = e.target.value;
-      if (!FA_VOICE_ROLES[roleId]) return;
-      state.voiceRole = roleId;
-      try { localStorage.setItem(FA_VOICE_ROLE_KEY, roleId); } catch (err) {}
-      sels.forEach(other => { other.value = roleId; });
-      if (!state.voiceEnabled) {
-        state.voiceEnabled = true;
-        const vBtn = document.getElementById("btn-toggle-voice");
-        if (vBtn) vBtn.textContent = "🔊";
-      }
-      playSfx("hop");
-      speakText(FA_VOICE_ROLES[roleId].greeting);
+  syncFaVoicePickers();
+
+  const wraps = [...document.querySelectorAll(".fa-vp-wrap")];
+  const closeAll = () => {
+    wraps.forEach(w => {
+      w.classList.remove("open");
+      const m = w.querySelector(".fa-vp-menu");
+      const t = w.querySelector(".fa-vp-trigger");
+      if (m) m.classList.add("hidden");
+      if (t) t.setAttribute("aria-expanded", "false");
     });
+  };
+
+  wraps.forEach(wrap => {
+    const trigger = wrap.querySelector(".fa-vp-trigger");
+    const menu = wrap.querySelector(".fa-vp-menu");
+    if (!trigger || !menu) return;
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains("hidden");
+      closeAll();
+      if (willOpen) {
+        menu.classList.remove("hidden");
+        wrap.classList.add("open");
+        trigger.setAttribute("aria-expanded", "true");
+      }
+    });
+    wrap.querySelectorAll(".fa-vp-opt").forEach(opt => {
+      opt.addEventListener("click", () => {
+        const roleId = opt.dataset.voice;
+        closeAll();
+        if (!FA_VOICE_ROLES[roleId]) return;
+        state.voiceRole = roleId;
+        try { localStorage.setItem(FA_VOICE_ROLE_KEY, roleId); } catch (err) {}
+        syncFaVoicePickers();
+        if (!state.voiceEnabled) {
+          state.voiceEnabled = true;
+          const vBtn = document.getElementById("btn-toggle-voice");
+          if (vBtn) vBtn.textContent = "🔊";
+        }
+        playSfx("hop");
+        speakText(FA_VOICE_ROLES[roleId].greeting);
+      });
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wraps.some(w => w.contains(e.target))) closeAll();
   });
 }
 

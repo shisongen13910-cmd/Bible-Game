@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>圣经故事宝库 · 主日学书卷互动学院</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <canvas id="bb-confetti" class="bb-confetti"></canvas>
@@ -25,11 +25,31 @@
 
     <div class="tb-right">
       <button type="button" id="btn-toggle-scoreboard" class="tb-pill-btn classroom-btn">🏫 课堂计分板</button>
-      <div class="voice-picker-wrap" title="切换故事朗读音色">
-        <select id="voice-role-select" class="voice-role-select" aria-label="切换朗读音色">
-          <option value="abraham">👴 亚伯拉罕 · 长者</option>
-          <option value="maria">🌸 玛利亚 · 温柔姐姐</option>
-        </select>
+      <div class="voice-picker-wrap" id="voice-picker-wrap" title="切换故事朗读音色">
+        <button type="button" id="btn-voice-picker" class="voice-picker-trigger" aria-haspopup="true" aria-expanded="false">
+          <span class="vp-ico" id="vp-current-ico">👴</span>
+          <span class="vp-name" id="vp-current-name">亚伯拉罕</span>
+          <span class="vp-caret">▾</span>
+        </button>
+        <div class="voice-picker-menu hidden" id="voice-picker-menu" role="menu">
+          <div class="vp-menu-title">🎙️ 选择故事朗读音色</div>
+          <button type="button" class="vp-option active" data-voice="abraham" role="menuitemradio" aria-checked="true">
+            <span class="vpo-avatar">👴</span>
+            <span class="vpo-info">
+              <strong>亚伯拉罕</strong>
+              <small>浑厚慈祥 · 经典故事爷爷</small>
+            </span>
+            <span class="vpo-check">✓</span>
+          </button>
+          <button type="button" class="vp-option" data-voice="maria" role="menuitemradio" aria-checked="false">
+            <span class="vpo-avatar">🌸</span>
+            <span class="vpo-info">
+              <strong>玛利亚</strong>
+              <small>温柔知性 · 清甜小姐姐</small>
+            </span>
+            <span class="vpo-check">✓</span>
+          </button>
+        </div>
       </div>
       <button type="button" id="btn-toggle-voice" class="tb-icon-btn" title="开启/关闭语音朗读">🔊</button>
       <div class="bgm-wrap">
@@ -344,8 +364,8 @@
   <script src="data/curriculum_pack_4.js"></script>
   <script src="data/curriculum_pack_5.js"></script>
   <script src="data/curriculum_pack_6.js"></script>
-  <script src="voices/voice_map.js?v=3"></script>
-  <script src="minigames.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="voices/voice_map.js?v=4"></script>
+  <script src="minigames.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

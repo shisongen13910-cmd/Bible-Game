@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>圣灵果子大冒险 · 主日学绘本桌游</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -17,12 +17,36 @@
       <div class="lobby-top-nav">
         <a href="../index.html" class="pill-link-btn">← 返回游戏大厅</a>
         <div class="lobby-top-actions">
-          <select id="lobby-voice-role" class="fa-voice-select" aria-label="选择故事朗读音色" title="切换故事朗读音色">
-            <option value="abraham">👴 亚伯拉罕 · 长者</option>
-            <option value="maria">🌸 玛利亚 · 温柔姐姐</option>
-            <option value="david">🎸 大卫 · 阳光哥哥</option>
-            <option value="esther">🦋 以斯帖 · 灵动姐姐</option>
-          </select>
+          <div class="fa-vp-wrap" data-vp-scope="lobby">
+            <button type="button" class="fa-vp-trigger" aria-haspopup="true" aria-expanded="false" title="切换故事朗读音色">
+              <span class="fa-vp-ico">👴</span>
+              <span class="fa-vp-name">亚伯拉罕</span>
+              <span class="fa-vp-caret">▾</span>
+            </button>
+            <div class="fa-vp-menu hidden" role="menu">
+              <div class="fa-vp-title">🎙️ 选择故事朗读音色</div>
+              <button type="button" class="fa-vp-opt active" data-voice="abraham" role="menuitemradio">
+                <span class="fa-vpo-av">👴</span>
+                <span class="fa-vpo-txt"><strong>亚伯拉罕</strong><small>浑厚慈祥 · 经典长者</small></span>
+                <span class="fa-vpo-chk">✓</span>
+              </button>
+              <button type="button" class="fa-vp-opt" data-voice="maria" role="menuitemradio">
+                <span class="fa-vpo-av">🌸</span>
+                <span class="fa-vpo-txt"><strong>玛利亚</strong><small>温柔知性 · 清甜小姐姐</small></span>
+                <span class="fa-vpo-chk">✓</span>
+              </button>
+              <button type="button" class="fa-vp-opt" data-voice="david" role="menuitemradio">
+                <span class="fa-vpo-av">🎸</span>
+                <span class="fa-vpo-txt"><strong>大卫</strong><small>阳光活力 · 朝气大哥哥</small></span>
+                <span class="fa-vpo-chk">✓</span>
+              </button>
+              <button type="button" class="fa-vp-opt" data-voice="esther" role="menuitemradio">
+                <span class="fa-vpo-av">🦋</span>
+                <span class="fa-vpo-txt"><strong>以斯帖</strong><small>清脆灵动 · 绘本小姐姐</small></span>
+                <span class="fa-vpo-chk">✓</span>
+              </button>
+            </div>
+          </div>
           <button type="button" id="btn-lobby-gallery" class="pill-btn warm-btn">📖 圣经绘本图鉴</button>
           <button type="button" id="btn-lobby-rules" class="pill-btn">❓ 玩法说明</button>
         </div>
@@ -144,12 +168,36 @@
 
       <div class="top-bar-right">
         <button type="button" id="btn-open-gallery" class="mini-pill-btn warm-btn">📖 绘本图鉴</button>
-        <select id="hud-voice-role" class="fa-voice-select compact" aria-label="切换故事朗读音色" title="切换故事朗读音色">
-          <option value="abraham">👴 亚伯拉罕</option>
-          <option value="maria">🌸 玛利亚</option>
-          <option value="david">🎸 大卫</option>
-          <option value="esther">🦋 以斯帖</option>
-        </select>
+        <div class="fa-vp-wrap compact" data-vp-scope="hud">
+          <button type="button" class="fa-vp-trigger" aria-haspopup="true" aria-expanded="false" title="切换故事朗读音色">
+            <span class="fa-vp-ico">👴</span>
+            <span class="fa-vp-name">亚伯拉罕</span>
+            <span class="fa-vp-caret">▾</span>
+          </button>
+          <div class="fa-vp-menu hidden" role="menu">
+            <div class="fa-vp-title">🎙️ 选择故事朗读音色</div>
+            <button type="button" class="fa-vp-opt active" data-voice="abraham" role="menuitemradio">
+              <span class="fa-vpo-av">👴</span>
+              <span class="fa-vpo-txt"><strong>亚伯拉罕</strong><small>浑厚慈祥 · 经典长者</small></span>
+              <span class="fa-vpo-chk">✓</span>
+            </button>
+            <button type="button" class="fa-vp-opt" data-voice="maria" role="menuitemradio">
+              <span class="fa-vpo-av">🌸</span>
+              <span class="fa-vpo-txt"><strong>玛利亚</strong><small>温柔知性 · 清甜小姐姐</small></span>
+              <span class="fa-vpo-chk">✓</span>
+            </button>
+            <button type="button" class="fa-vp-opt" data-voice="david" role="menuitemradio">
+              <span class="fa-vpo-av">🎸</span>
+              <span class="fa-vpo-txt"><strong>大卫</strong><small>阳光活力 · 朝气大哥哥</small></span>
+              <span class="fa-vpo-chk">✓</span>
+            </button>
+            <button type="button" class="fa-vp-opt" data-voice="esther" role="menuitemradio">
+              <span class="fa-vpo-av">🦋</span>
+              <span class="fa-vpo-txt"><strong>以斯帖</strong><small>清脆灵动 · 绘本小姐姐</small></span>
+              <span class="fa-vpo-chk">✓</span>
+            </button>
+          </div>
+        </div>
         <button type="button" id="btn-toggle-voice" class="mini-icon-btn" title="开启/关闭语音朗读">🔊</button>
         <button type="button" id="btn-toggle-bgm" class="mini-icon-btn" title="开启/关闭背景音乐">🎵</button>
         <button type="button" id="btn-open-rules" class="mini-icon-btn" title="查看玩法说明">❓</button>
@@ -324,12 +372,12 @@
     </div>
   </div>
 
-  <script src="illustrations.js?v=3"></script>
-  <script src="data.js?v=3"></script>
-  <script src="voices/voice_map.js?v=3"></script>
-  <script src="voices_maria/voice_map.js?v=3"></script>
-  <script src="voices_david/voice_map.js?v=3"></script>
-  <script src="voices_esther/voice_map.js?v=3"></script>
-  <script src="game.js?v=3"></script>
+  <script src="illustrations.js?v=4"></script>
+  <script src="data.js?v=4"></script>
+  <script src="voices/voice_map.js?v=4"></script>
+  <script src="voices_maria/voice_map.js?v=4"></script>
+  <script src="voices_david/voice_map.js?v=4"></script>
+  <script src="voices_esther/voice_map.js?v=4"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>
