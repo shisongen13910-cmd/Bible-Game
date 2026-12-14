@@ -121,6 +121,36 @@ html, body {
   color: #7b4608;
 }
 
+.fa-voice-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff4d6 100%);
+  border: 2px solid #e8c373;
+  border-radius: 999px;
+  padding: 7px 28px 7px 13px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #6b3b09;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(196, 168, 118, 0.45);
+  background-image: linear-gradient(45deg, transparent 50%, #9a5b13 50%),
+                    linear-gradient(135deg, #9a5b13 50%, transparent 50%),
+                    linear-gradient(180deg, #fffdf7 0%, #fff4d6 100%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%, 0 0;
+  background-size: 5px 5px, 5px 5px, 100% 100%;
+  background-repeat: no-repeat;
+  transition: all 0.14s ease;
+}
+.fa-voice-select.compact {
+  padding: 5px 24px 5px 10px;
+  font-size: 0.82rem;
+}
+.fa-voice-select:hover, .fa-voice-select:focus {
+  border-color: var(--sun-gold);
+  outline: none;
+}
+
 .mini-icon-btn {
   width: 38px;
   height: 38px;

@@ -137,6 +137,37 @@ html, body {
 
 .tb-icon-btn:hover { border-color: var(--gold); transform: scale(1.06); }
 
+/* 多角色朗读音色选择器 */
+.voice-picker-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.voice-role-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff4d6 100%);
+  border: 2px solid #e8c373;
+  border-radius: 999px;
+  padding: 6px 28px 6px 12px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #6b3b09;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #9a5b13 50%),
+                    linear-gradient(135deg, #9a5b13 50%, transparent 50%),
+                    linear-gradient(180deg, #fffdf7 0%, #fff4d6 100%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%, 0 0;
+  background-size: 5px 5px, 5px 5px, 100% 100%;
+  background-repeat: no-repeat;
+  transition: all 0.15s ease;
+}
+.voice-role-select:hover, .voice-role-select:focus {
+  border-color: var(--gold);
+  outline: none;
+  box-shadow: 0 3px 10px rgba(244, 164, 28, 0.22);
+}
+
 .bgm-wrap { position: relative; display: inline-flex; }
 .bgm-popover {
   position: absolute;

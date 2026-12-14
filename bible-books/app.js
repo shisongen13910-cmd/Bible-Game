@@ -4,6 +4,30 @@
  */
 
 const PROGRESS_KEY = "bible_books_progress_v1";
+const VOICE_ROLE_KEY = "bible_books_voice_role_v1";
+
+const VOICE_ROLES = {
+  abraham: {
+    id: "abraham",
+    name: "亚伯拉罕",
+    mapScript: "voices/voice_map.js?v=3",
+    greeting: "平安！我是亚伯拉罕爷爷，让我们一起翻开奇妙的圣经故事吧！",
+    fallbackPref: ["yunjian", "yunyang", "kangkang", "danny", "yunxi", "wanlung"],
+    fallbackAvoid: ["huihui", "yaoyao", "xiaoxiao", "xiaoyi", "hsiaochen", "ting-ting"],
+    fallbackPitch: 0.66,
+    fallbackRate: 0.86
+  },
+  maria: {
+    id: "maria",
+    name: "玛利亚",
+    mapScript: "voices_maria/voice_map.js?v=3",
+    greeting: "你好呀，我是玛利亚姐姐，今天由我温柔地陪你一起听圣经好故事吧！",
+    fallbackPref: ["xiaoxiao", "hsiaochen", "ting-ting", "meijia", "yaoyao", "huihui", "xiaoyi"],
+    fallbackAvoid: ["yunjian", "yunyang", "kangkang", "danny", "yunxi"],
+    fallbackPitch: 1.04,
+    fallbackRate: 0.92
+  }
+};
 
 const appState = {
   filter: "all",       // "all" | "old" | "new"
@@ -13,8 +37,9 @@ const appState = {
   storyId: null,
   step: "story",       // "story" | "game" | "quiz"
   pageIdx: 0,
-  quizTier: "sprout",  // "sprout" | "grow" | "hero"
+  quizTier: "sprout",  // "sprout" | "grow" | "hero" | "deep"
   voiceEnabled: true,
+  voiceRole: "abraham", // "abraham" | "maria"
   bgmEnabled: true,
   bgmAutoStarted: false,
   scoreboardOpen: false,
@@ -157,28 +182,66 @@ function initBgm() {
   }
 }
 
-function speakWithAbrahamFallback(text) {
-  if (!appState.voiceEnabled || !text || !("speechSynthesis" in window)) return;
+// 将经文章节编号（如 2:8、1:16-20、1:1-2:3、4-5章）规范化为自然中文“X章Y节”读法
+function normalizeScriptureSpeech(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[-—–~～]\s*(\d+)\s*[:：]\s*(\d+)/g, "$1章$2节到$3章$4节")
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[-—–~～]\s*(\d+)/g, "$1章$2到$3节")
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[,，、]\s*(\d+)/g, "$1章$2节和第$3节")
+    .replace(/(\d+)\s*[:：]\s*(\d+)/g, "$1章$2节")
+    .replace(/(节)\s*\/\s*(\d+章)/g, "$1和$2")
+    .replace(/(\d+)\s*[-—–~～]\s*(\d+)\s*章/g, "$1到$2章")
+    .replace(/([\u4e00-\u9fff》」])\s+(\d+章)/g, "$1$2")
+    .replace(/([\u4e00-\u9fff》」])\s+(\d+到\d+章)/g, "$1$2");
+}
+
+const voiceMapLoaders = {};
+function getVoiceMapForRole(roleId) {
+  if (window.VOICE_MAPS && window.VOICE_MAPS[roleId]) return window.VOICE_MAPS[roleId];
+  if (roleId === "abraham" && typeof ABRAHAM_VOICE_MAP !== "undefined") return ABRAHAM_VOICE_MAP;
+  return null;
+}
+
+function ensureVoicePackLoaded(roleId) {
+  if (getVoiceMapForRole(roleId)) return Promise.resolve(true);
+  const cfg = VOICE_ROLES[roleId];
+  if (!cfg || !cfg.mapScript) return Promise.resolve(false);
+  if (voiceMapLoaders[roleId]) return voiceMapLoaders[roleId];
+
+  voiceMapLoaders[roleId] = new Promise((resolve) => {
+    const sc = document.createElement("script");
+    sc.src = cfg.mapScript;
+    sc.async = true;
+    sc.onload = () => resolve(Boolean(getVoiceMapForRole(roleId)));
+    sc.onerror = () => resolve(false);
+    document.body.appendChild(sc);
+  });
+  return voiceMapLoaders[roleId];
+}
+
+function speakWithRoleFallback(text, roleId = appState.voiceRole) {
+  const spoken = normalizeScriptureSpeech(text);
+  if (!appState.voiceEnabled || !spoken || !("speechSynthesis" in window)) return;
+  const cfg = VOICE_ROLES[roleId] || VOICE_ROLES.abraham;
   try {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(spoken);
     const zh = window.speechSynthesis.getVoices().filter(
       v => v.lang && (v.lang.toLowerCase().includes("zh") || v.lang.toLowerCase().includes("cmn"))
     );
-    const pref = ["yunjian", "yunyang", "kangkang", "danny", "yunxi", "wanlung"];
     let chosen = null;
-    for (const k of pref) {
+    for (const k of cfg.fallbackPref) {
       chosen = zh.find(v => v.name.toLowerCase().includes(k));
       if (chosen) break;
     }
     if (!chosen && zh.length) {
-      const fem = ["huihui", "yaoyao", "xiaoxiao", "xiaoyi", "hsiaochen", "ting-ting"];
-      chosen = zh.find(v => !fem.some(f => v.name.toLowerCase().includes(f))) || zh[0];
+      chosen = zh.find(v => !cfg.fallbackAvoid.some(f => v.name.toLowerCase().includes(f))) || zh[0];
     }
     if (chosen) u.voice = chosen;
     u.lang = chosen ? chosen.lang : "zh-CN";
-    u.pitch = 0.66;
-    u.rate = 0.86;
+    u.pitch = cfg.fallbackPitch;
+    u.rate = cfg.fallbackRate;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -196,7 +259,9 @@ function speak(text) {
   stopSpeak();
   if (!appState.voiceEnabled || !text) return;
 
-  const mp3Path = (typeof ABRAHAM_VOICE_MAP !== "undefined") ? ABRAHAM_VOICE_MAP[text] : null;
+  const roleId = appState.voiceRole || "abraham";
+  const vmap = getVoiceMapForRole(roleId);
+  const mp3Path = vmap ? (vmap[text] || vmap[normalizeScriptureSpeech(text)]) : null;
   if (mp3Path) {
     try {
       const audio = getSharedVoiceAudio();
@@ -204,7 +269,7 @@ function speak(text) {
       audio.onended = () => { if (activeVoiceAudio === audio) activeVoiceAudio = null; };
       audio.onerror = () => {
         if (activeVoiceAudio === audio) activeVoiceAudio = null;
-        speakWithAbrahamFallback(text);
+        speakWithRoleFallback(text, roleId);
       };
       audio.src = mp3Path;
       audio.currentTime = 0;
@@ -212,14 +277,18 @@ function speak(text) {
       if (p !== undefined) {
         p.catch(() => {
           if (activeVoiceAudio === audio) activeVoiceAudio = null;
-          speakWithAbrahamFallback(text);
+          speakWithRoleFallback(text, roleId);
         });
       }
       return;
     } catch (e) {}
   }
 
-  speakWithAbrahamFallback(text);
+  // 若所选音色索引尚未加载完，先异步加载再兜底播报
+  if (!vmap && VOICE_ROLES[roleId]) {
+    ensureVoicePackLoaded(roleId);
+  }
+  speakWithRoleFallback(text, roleId);
 }
 
 function stopSpeak() {
@@ -334,6 +403,13 @@ function updateGlobalStarsPill() {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadProgress();
+  try {
+    const savedRole = localStorage.getItem(VOICE_ROLE_KEY);
+    if (savedRole && VOICE_ROLES[savedRole]) appState.voiceRole = savedRole;
+  } catch (e) {}
+  const roleSel = document.getElementById("voice-role-select");
+  if (roleSel) roleSel.value = appState.voiceRole;
+  if (appState.voiceRole !== "abraham") ensureVoicePackLoaded(appState.voiceRole);
   bindGlobalEvents();
   updateShelfSummaryCounts();
   updateGlobalStarsPill();
@@ -415,6 +491,25 @@ function bindGlobalEvents() {
       if (appState.bookId) renderBookStoriesList(appState.bookId);
     });
   });
+
+  // 音色角色切换（亚伯拉罕 / 玛利亚）
+  const voiceRoleSelect = document.getElementById("voice-role-select");
+  if (voiceRoleSelect) {
+    voiceRoleSelect.addEventListener("change", async (e) => {
+      const nextRole = e.target.value;
+      if (!VOICE_ROLES[nextRole]) return;
+      appState.voiceRole = nextRole;
+      try { localStorage.setItem(VOICE_ROLE_KEY, nextRole); } catch (err) {}
+      if (!appState.voiceEnabled) {
+        appState.voiceEnabled = true;
+        const vBtn = document.getElementById("btn-toggle-voice");
+        if (vBtn) vBtn.textContent = "🔊";
+      }
+      playSfx("tap");
+      await ensureVoicePackLoaded(nextRole);
+      speak(VOICE_ROLES[nextRole].greeting);
+    });
+  }
 
   // 语音开关
   document.getElementById("btn-toggle-voice").addEventListener("click", (e) => {

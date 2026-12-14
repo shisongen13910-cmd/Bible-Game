@@ -6,6 +6,46 @@
 // ==================== 一、全局状态 ====================
 
 const STORAGE_UNLOCK_KEY = "fruit_adventure_unlocked_v1";
+const FA_VOICE_ROLE_KEY = "fruit_adventure_voice_role_v1";
+
+const FA_VOICE_ROLES = {
+  abraham: {
+    id: "abraham",
+    name: "亚伯拉罕",
+    greeting: "平安！我是亚伯拉罕爷爷，让我们一起踏上圣灵果子大冒险吧！",
+    fallbackPref: ["yunjian", "yunyang", "kangkang", "danny", "yunxi", "wanlung"],
+    fallbackAvoid: ["huihui", "yaoyao", "xiaoxiao", "xiaoyi", "hsiaochen", "ting-ting"],
+    pitch: 0.66,
+    rate: 0.86
+  },
+  maria: {
+    id: "maria",
+    name: "玛利亚",
+    greeting: "你好呀，我是玛利亚姐姐，今天由我温柔地陪你一起听圣经好故事吧！",
+    fallbackPref: ["xiaoxiao", "hsiaochen", "ting-ting", "meijia", "yaoyao", "huihui"],
+    fallbackAvoid: ["yunjian", "yunyang", "kangkang", "danny", "yunxi"],
+    pitch: 1.04,
+    rate: 0.92
+  },
+  david: {
+    id: "david",
+    name: "大卫",
+    greeting: "哈喽小伙伴！我是大卫哥哥，让我们带着满满的勇气和喜乐一起出发吧！",
+    fallbackPref: ["yunxi", "yunyang", "yunjian", "kangkang", "wanlung"],
+    fallbackAvoid: ["huihui", "yaoyao", "xiaoxiao", "xiaoyi", "hsiaochen"],
+    pitch: 1.02,
+    rate: 0.96
+  },
+  esther: {
+    id: "esther",
+    name: "以斯帖",
+    greeting: "大家好呀！我是以斯帖姐姐，快来一起打开精彩闪亮的圣经绘本吧！",
+    fallbackPref: ["xiaoyi", "xiaoxiao", "hsiaochen", "ting-ting", "yaoyao"],
+    fallbackAvoid: ["yunjian", "yunyang", "kangkang", "danny"],
+    pitch: 1.1,
+    rate: 0.96
+  }
+};
 
 const state = {
   config: {
@@ -29,6 +69,7 @@ const state = {
   pendingExtraRoll: false,
   lastEarnedBadge: null, // { teamIdx, fruitId }
   voiceEnabled: true,
+  voiceRole: "abraham",
   bgmEnabled: true,
   currentSpeechText: "",
   teacherPreview: false,
@@ -323,34 +364,54 @@ function injectBgmVolumePopover() {
   document.getElementById("bgm-vol-range").addEventListener("input", (e) => setBgmVolume(e.target.value));
 }
 
-// 兜底浏览器声线也严格采用第3个游戏【亚伯拉罕】浑厚温润男声配置
-function pickAbrahamFallbackVoice() {
+// 将经文章节编号（如 2:8、13:34、5:22-23）规范化为自然中文“X章Y节”读法
+function normalizeScriptureSpeech(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[-—–~～]\s*(\d+)\s*[:：]\s*(\d+)/g, "$1章$2节到$3章$4节")
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[-—–~～]\s*(\d+)/g, "$1章$2到$3节")
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[,，、]\s*(\d+)/g, "$1章$2节和第$3节")
+    .replace(/(\d+)\s*[:：]\s*(\d+)/g, "$1章$2节")
+    .replace(/(节)\s*\/\s*(\d+章)/g, "$1和$2")
+    .replace(/(\d+)\s*[-—–~～]\s*(\d+)\s*章/g, "$1到$2章")
+    .replace(/([\u4e00-\u9fff》」])\s+(\d+章)/g, "$1$2")
+    .replace(/([\u4e00-\u9fff》」])\s+(\d+到\d+章)/g, "$1$2");
+}
+
+function getFaVoiceMap(roleId) {
+  if (window.FA_VOICE_MAPS && window.FA_VOICE_MAPS[roleId]) return window.FA_VOICE_MAPS[roleId];
+  if (roleId === "abraham" && typeof ABRAHAM_VOICE_MAP !== "undefined") return ABRAHAM_VOICE_MAP;
+  return null;
+}
+
+function pickRoleFallbackVoice(roleId = state.voiceRole) {
   if (!("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices().filter(
     v => v.lang && (v.lang.toLowerCase().includes("zh") || v.lang.toLowerCase().includes("cmn"))
   );
   if (voices.length === 0) return null;
+  const cfg = FA_VOICE_ROLES[roleId] || FA_VOICE_ROLES.abraham;
 
-  const preferred = ["yunjian", "yunyang", "kangkang", "danny", "yunxi", "wanlung"];
-  for (const kw of preferred) {
+  for (const kw of cfg.fallbackPref) {
     const found = voices.find(v => v.name.toLowerCase().includes(kw));
     if (found) return found;
   }
-  const femaleKw = ["huihui", "yaoyao", "xiaoxiao", "xiaoyi", "hsiaochen", "ting-ting"];
-  const nonFemale = voices.find(v => !femaleKw.some(k => v.name.toLowerCase().includes(k)));
-  return nonFemale || voices[0];
+  const nonAvoid = voices.find(v => !cfg.fallbackAvoid.some(k => v.name.toLowerCase().includes(k)));
+  return nonAvoid || voices[0];
 }
 
-function speakWithAbrahamFallback(text) {
-  if (!state.voiceEnabled || !text || !("speechSynthesis" in window)) return;
+function speakWithRoleFallback(text, roleId = state.voiceRole) {
+  const spoken = normalizeScriptureSpeech(text);
+  if (!state.voiceEnabled || !spoken || !("speechSynthesis" in window)) return;
+  const cfg = FA_VOICE_ROLES[roleId] || FA_VOICE_ROLES.abraham;
   try {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    const voice = pickAbrahamFallbackVoice();
+    const utter = new SpeechSynthesisUtterance(spoken);
+    const voice = pickRoleFallbackVoice(roleId);
     utter.lang = voice ? voice.lang : "zh-CN";
     if (voice) utter.voice = voice;
-    utter.pitch = 0.66;
-    utter.rate = 0.86;
+    utter.pitch = cfg.pitch;
+    utter.rate = cfg.rate;
     window.speechSynthesis.speak(utter);
   } catch (e) {}
 }
@@ -360,7 +421,9 @@ function speakText(text) {
   stopSpeaking();
   if (!state.voiceEnabled || !text) return;
 
-  const mp3Path = (typeof ABRAHAM_VOICE_MAP !== "undefined") ? ABRAHAM_VOICE_MAP[text] : null;
+  const roleId = state.voiceRole || "abraham";
+  const vmap = getFaVoiceMap(roleId);
+  const mp3Path = vmap ? (vmap[text] || vmap[normalizeScriptureSpeech(text)]) : null;
   if (mp3Path) {
     try {
       const audio = getSharedFaVoiceAudio();
@@ -368,7 +431,7 @@ function speakText(text) {
       audio.onended = () => { if (activeVoiceAudio === audio) activeVoiceAudio = null; };
       audio.onerror = () => {
         if (activeVoiceAudio === audio) activeVoiceAudio = null;
-        speakWithAbrahamFallback(text);
+        speakWithRoleFallback(text, roleId);
       };
       audio.src = mp3Path;
       audio.currentTime = 0;
@@ -376,14 +439,14 @@ function speakText(text) {
       if (p !== undefined) {
         p.catch(() => {
           if (activeVoiceAudio === audio) activeVoiceAudio = null;
-          speakWithAbrahamFallback(text);
+          speakWithRoleFallback(text, roleId);
         });
       }
       return;
     } catch (e) {}
   }
 
-  speakWithAbrahamFallback(text);
+  speakWithRoleFallback(text, roleId);
 }
 
 function stopSpeaking() {
@@ -402,7 +465,35 @@ function stopSpeaking() {
 }
 
 if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => { pickAbrahamFallbackVoice(); };
+  window.speechSynthesis.onvoiceschanged = () => { pickRoleFallbackVoice(); };
+}
+
+function initVoiceRoleSelectors() {
+  try {
+    const saved = localStorage.getItem(FA_VOICE_ROLE_KEY);
+    if (saved && FA_VOICE_ROLES[saved]) state.voiceRole = saved;
+  } catch (e) {}
+  const sels = [
+    document.getElementById("lobby-voice-role"),
+    document.getElementById("hud-voice-role")
+  ].filter(Boolean);
+  sels.forEach(s => { s.value = state.voiceRole; });
+  sels.forEach(sel => {
+    sel.addEventListener("change", (e) => {
+      const roleId = e.target.value;
+      if (!FA_VOICE_ROLES[roleId]) return;
+      state.voiceRole = roleId;
+      try { localStorage.setItem(FA_VOICE_ROLE_KEY, roleId); } catch (err) {}
+      sels.forEach(other => { other.value = roleId; });
+      if (!state.voiceEnabled) {
+        state.voiceEnabled = true;
+        const vBtn = document.getElementById("btn-toggle-voice");
+        if (vBtn) vBtn.textContent = "🔊";
+      }
+      playSfx("hop");
+      speakText(FA_VOICE_ROLES[roleId].greeting);
+    });
+  });
 }
 
 // ==================== 三、礼花粒子庆祝系统 ====================
@@ -548,6 +639,7 @@ function drawNextClassroomChallenge() {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadUnlockedGallery();
+  initVoiceRoleSelectors();
   initLobbyControls();
   initGlobalControls();
   renderLobbyTeamSlots();
