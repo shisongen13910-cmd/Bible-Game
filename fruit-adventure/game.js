@@ -52,6 +52,16 @@ let bgmInterval = null;
 let bgmStep = 0;
 
 let activeVoiceAudio = null;
+let sharedVoiceAudioEl = null;
+
+function getSharedFaVoiceAudio() {
+  if (!sharedVoiceAudioEl) {
+    sharedVoiceAudioEl = new Audio();
+    sharedVoiceAudioEl.preload = "auto";
+    sharedVoiceAudioEl.setAttribute("playsinline", "true");
+  }
+  return sharedVoiceAudioEl;
+}
 
 function isVoiceCurrentlySpeaking() {
   const mp3Playing = Boolean(activeVoiceAudio && !activeVoiceAudio.paused && !activeVoiceAudio.ended);
@@ -59,10 +69,10 @@ function isVoiceCurrentlySpeaking() {
   return mp3Playing || ttsPlaying;
 }
 
-// 音频 BGM 控制器：优先加载 AI 生成的 bgm.mp3 -> 次选多乐器 bgm.wav -> 兜底 Web Audio 八音盒
+// 音频 BGM 控制器：优先加载实际部署的 bgm.wav -> 次选 bgm.mp3 -> 兜底 Web Audio 八音盒（修复 iPad Safari 首次触碰激活）
 const bgmPlayer = {
   audio: null,
-  sources: ["bgm.mp3", "bgm.wav"],
+  sources: ["bgm.wav", "bgm.mp3"],
   sourceIdx: 0,
   readyFile: false,
   useFallbackSynth: false,
@@ -353,13 +363,15 @@ function speakText(text) {
   const mp3Path = (typeof ABRAHAM_VOICE_MAP !== "undefined") ? ABRAHAM_VOICE_MAP[text] : null;
   if (mp3Path) {
     try {
-      const audio = new Audio(mp3Path);
+      const audio = getSharedFaVoiceAudio();
       activeVoiceAudio = audio;
       audio.onended = () => { if (activeVoiceAudio === audio) activeVoiceAudio = null; };
       audio.onerror = () => {
         if (activeVoiceAudio === audio) activeVoiceAudio = null;
         speakWithAbrahamFallback(text);
       };
+      audio.src = mp3Path;
+      audio.currentTime = 0;
       const p = audio.play();
       if (p !== undefined) {
         p.catch(() => {
@@ -376,7 +388,12 @@ function speakText(text) {
 
 function stopSpeaking() {
   if (activeVoiceAudio) {
-    try { activeVoiceAudio.pause(); activeVoiceAudio.currentTime = 0; } catch (e) {}
+    try {
+      activeVoiceAudio.onended = null;
+      activeVoiceAudio.onerror = null;
+      activeVoiceAudio.pause();
+      activeVoiceAudio.currentTime = 0;
+    } catch (e) {}
     activeVoiceAudio = null;
   }
   if ("speechSynthesis" in window) {
@@ -1200,8 +1217,9 @@ function openBibleStoryModal(team) {
         team.stars += starGain;
         renderTeamsSidePanels();
 
+        const verseSuffix = story.verse ? ` 📖 金句：「${story.verse}」—— ${story.verseRef || story.ref}` : "";
         document.getElementById("sb-feedback-title").textContent = "🎉 答对啦！真聪明！";
-        document.getElementById("sb-feedback-desc").textContent = story.shortStory;
+        document.getElementById("sb-feedback-desc").textContent = `${story.shortStory}${verseSuffix}`;
         document.getElementById("sb-feedback-reward").textContent = fruit
           ? `🎁 收获圣灵果子：${fruit.emoji}【${fruit.name}】 + ⭐×${starGain}${team.heroId === "david" ? "（小大卫祝福加成！）" : ""}`
           : `🎁 收获 ⭐×${starGain + 2} 信心星星！`;
@@ -1213,8 +1231,9 @@ function openBibleStoryModal(team) {
         playSfx("gentle");
         renderTeamsSidePanels();
 
+        const verseSuffix = story.verse ? ` 📖 金句：「${story.verse}」—— ${story.verseRef || story.ref}` : "";
         document.getElementById("sb-feedback-title").textContent = "💛 没关系，听听这个好听的故事吧！";
-        document.getElementById("sb-feedback-desc").textContent = story.shortStory;
+        document.getElementById("sb-feedback-desc").textContent = `${story.shortStory}${verseSuffix}`;
         document.getElementById("sb-feedback-reward").textContent = "⭐ 勇敢尝试奖励：+1 颗鼓励小星星！";
         speakText(`没关系哦！${story.shortStory}`);
       }

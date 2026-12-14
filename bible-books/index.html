@@ -75,7 +75,7 @@
           <img src="assets/char_daniel.jpg" alt="小但以理" />
         </div>
         <h1>打开圣经书卷，边玩边听好故事！</h1>
-        <p>按圣经书卷实际章节完整编排 · 每则故事包含【📖 亚伯拉罕有声绘本 + 🎮 专属小游戏 + ⭐ 3档闯关问答】</p>
+        <p>按圣经书卷实际章节完整编排 · 每则故事包含【📖 和合本原句金句有声绘本 + 🎮 专属小游戏 + 🔥 4档深度问答与课堂讨论】</p>
         <div class="shelf-search-wrap">
           <span class="search-ico">🔍</span>
           <input type="search" id="shelf-search-input" class="shelf-search-input"
@@ -100,7 +100,7 @@
       <div id="books-grid" class="books-grid"></div>
 
       <div class="future-shelf-note" id="future-shelf-note">
-        🏆 <strong>全本圣经 66 卷大满贯！</strong>目前已按圣经正典完整收录旧约 39 卷（200 故事）+ 新约 27 卷（150 故事），总计 350 个章节故事 × 1,050 道分层问答，全套配备亚伯拉罕离线语音与书卷学院背景音乐！
+        🏆 <strong>全本圣经 66 卷大满贯！</strong>目前已按圣经正典完整收录旧约 39 卷（200 故事）+ 新约 27 卷（150 故事），总计 350 个章节故事 × 1,400 道 4 档深度问答（含和合本原句金句与主日学教师讨论引导），全套配备亚伯拉罕离线语音与书卷学院背景音乐！
       </div>
     </section>
 
@@ -163,7 +163,13 @@
         <div class="storybook-theatre">
           <div class="theatre-art-col">
             <div id="theatre-art-box" class="theatre-art-box"></div>
-            <div class="verse-ribbon" id="theatre-verse-ribbon"></div>
+            <div class="verse-ribbon" id="theatre-verse-ribbon">
+              <div class="verse-ribbon-body">
+                <span id="theatre-verse-text"></span>
+                <span id="theatre-verse-ref" class="verse-ref-pill"></span>
+              </div>
+              <button type="button" id="btn-read-verse" class="verse-speak-btn" title="朗读圣经金句">🔊 听金句</button>
+            </div>
           </div>
           <div class="theatre-text-col">
             <div class="page-top-meta">
@@ -202,7 +208,7 @@
         </div>
       </div>
 
-      <!-- Step 3: 3 档分级趣味问答 -->
+      <!-- Step 3: 4 档分级趣味与主日学深度问答 -->
       <div id="panel-quiz" class="studio-panel hidden">
         <div class="quiz-tier-bar">
           <span class="tier-label">🌈 选择适合小朋友的难度：</span>
@@ -210,6 +216,7 @@
             <button type="button" class="tier-btn active" data-tier="sprout">🌱 萌芽档 (4~6岁)</button>
             <button type="button" class="tier-btn" data-tier="grow">🌿 成长档 (6~9岁)</button>
             <button type="button" class="tier-btn" data-tier="hero">🌟 精兵档 (9~12岁)</button>
+            <button type="button" class="tier-btn tier-deep" data-tier="deep">🔥 深度思辨 (主日学进阶)</button>
           </div>
           <button type="button" id="btn-speak-quiz" class="bb-btn-speak">🔊 读题目</button>
         </div>
@@ -221,6 +228,7 @@
             <div id="quiz-options-box" class="quiz-options-box"></div>
             <div id="quiz-feedback" class="quiz-feedback hidden">
               <div id="qf-title" class="qf-title"></div>
+              <div id="qf-explain" class="qf-explain hidden"></div>
               <div id="qf-verse" class="qf-verse"></div>
               <div id="qf-classroom-award" class="qf-classroom-award hidden">
                 <span>🏫 课堂快捷加分：</span>
@@ -233,6 +241,19 @@
                 <button type="button" id="btn-finish-story" class="bb-btn-gold">📚 返回本卷故事列表</button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- 主日学课堂深入讨论与教师引导卡（紧贴真实教会主日学教材深度） -->
+        <div id="sunday-discuss-card" class="sunday-discuss-card hidden">
+          <div class="sdc-header">
+            <div class="sdc-title">💬 主日学课堂深入讨论（教师 / 亲子延伸思辨）</div>
+            <button type="button" id="btn-toggle-teacher-tip" class="bb-btn-soft sdc-tip-btn">👩‍🏫 展开教师引导与福音连结</button>
+          </div>
+          <ol id="sdc-questions-list" class="sdc-questions-list"></ol>
+          <div id="teacher-tip-box" class="teacher-tip-box hidden">
+            <strong>✝️ 教师引导要点 &amp; 基督福音连结：</strong>
+            <span id="teacher-tip-text"></span>
           </div>
         </div>
       </div>
@@ -310,8 +331,15 @@
   <script src="data/book_john3.js"></script>
   <script src="data/book_jude.js"></script>
   <script src="data/book_revelation.js"></script>
-  <script src="voices/voice_map.js"></script>
-  <script src="minigames.js"></script>
-  <script src="app.js"></script>
+  <!-- 全本 66 卷主日学课程深化包（和合本原句金句+章节号 / 专属小游戏上下文 / 深度思辨第4档 / 课堂讨论与福音连结） -->
+  <script src="data/curriculum_pack_1.js"></script>
+  <script src="data/curriculum_pack_2.js"></script>
+  <script src="data/curriculum_pack_3.js"></script>
+  <script src="data/curriculum_pack_4.js"></script>
+  <script src="data/curriculum_pack_5.js"></script>
+  <script src="data/curriculum_pack_6.js"></script>
+  <script src="voices/voice_map.js?v=2"></script>
+  <script src="minigames.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

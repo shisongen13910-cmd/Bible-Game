@@ -4,15 +4,18 @@
 《圣经故事宝库：书卷互动学院》亚伯拉罕真人级离线语音包生成脚本 (generate_abraham_voices.py)
 严格沿用第 3 个游戏《天路同行》中【亚伯拉罕】专属声线：
   voice = "zh-CN-YunjianNeural", rate = "-10%", pitch = "-12Hz"
-自动从 index.html + data/registry.js + data/book_*.js 提取全部书卷与故事台词，
-生成 voices/*.mp3 与 voices/voice_map.js（MD5 去重 + 自动断点续传）
-日后继续扩充新书卷/新故事后，只需再次运行本脚本即可自动增量补齐新增语音！
+升级特性：
+  - 按圣经 66 卷正典目录分片存储：voices/00_common/ + voices/01_genesis/ .. voices/66_revelation/
+    （每个子目录仅 ~30~260 个 MP3，彻底避免 GitHub 单目录超过 1,000 文件截断提示！）
+  - 自动读取 index.html 中全部 data/*.js（含 66 卷与课程深化包 curriculum_pack_*.js）
+  - 自动迁移旧版平铺 voices/abraham_*.mp3 至对应分片目录（零重复合成），仅增量补齐新增台词！
 """
 
 import asyncio
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -40,9 +43,8 @@ const ctx = { window: {} };
 ctx.window = ctx;
 vm.createContext(ctx);
 
-// 读取 index.html 中引入的 data/*.js 顺序，确保和网页加载完全一致
 const html = fs.readFileSync(path.join(baseDir, "index.html"), "utf8");
-const scriptMatches = [...html.matchAll(/<script\s+src="(data\/[^"]+\.js)"/g)].map(m => m[1]);
+const scriptMatches = [...html.matchAll(/<script\s+src="(data\/[^"]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]);
 if (!scriptMatches.length) {
   throw new Error("未在 index.html 中找到 data/*.js 脚本");
 }
@@ -51,59 +53,63 @@ for (const rel of scriptMatches) {
   vm.runInContext(code, ctx, { filename: rel });
 }
 
-const lines = new Set([
+// Map: text -> Set of bucket names ("00_common" or "01_genesis", ...)
+const textBuckets = new Map();
+function addLine(text, bucket) {
+  if (!text || typeof text !== "string") return;
+  const clean = text.trim();
+  if (!clean) return;
+  if (!textBuckets.has(clean)) textBuckets.set(clean, new Set());
+  textBuckets.get(clean).add(bucket);
+}
+
+[
   "太棒啦！恭喜红队暂时领先！蓝队也非常努力，全班小朋友都是天父的好宝贝！",
   "太棒啦！恭喜蓝队暂时领先！红队也非常努力，全班小朋友都是天父的好宝贝！",
   "哇！红队和蓝队并列第一！全班小朋友都超级棒！",
-  "没关系哦，再记一下这个好听的故事吧！",
-  "过关啦！哇！万物各归其位，神看着一切所造的都甚好！",
-  "过关啦！全部配对成功！真棒的记忆力！",
-  "过关啦！完全正确！你把整个圣经故事的顺序记得清清楚楚！",
-  "过关啦！火眼金睛大侦探！所有故事宝贝全部找齐啦！",
-  "过关啦！哇！神大能地分开红海，所有小伙伴和小羊都走干地平安过海啦！",
-  "过关啦！满满一篮香甜吗哪！谢谢天父每天赐给我们日用的饮食！",
-  "过关啦！璀璨的伯利恒星光指引博士平安献上了黄金、乳香和没药！",
-  "过关啦！哇！彼得定睛看着耶稣，稳稳当当地走过海面啦！",
-  "过关啦！磐石上的小屋纹丝不动！听见耶稣的话又认真做到，生命最稳固！",
-  "过关啦！太感人啦！四个朋友的爱心与信心，让好朋友平安见到耶稣、立刻站起来行走！",
-  "过关啦！住了吧，静了吧！加利利海立刻风平浪静，绽放出美丽彩虹！",
-  "过关啦！你就像好撒玛利亚人一样充满慈爱，旅人开开心心康复啦！",
-  "过关啦！哇！六口石缸里的清水全都变成了最香甜的上好葡萄美酒！顺服耶稣真奇妙！",
-  "过关啦！太神奇啦！大家都吃得饱饱的，而且还剩下整整 12 大篮子！",
-  "过关啦！优美的竖琴赞美诗让扫罗王心里重新平安喜乐啦！",
-  "过关啦！哇！大卫靠着万军之耶和华的名，用一颗光滑小石子就得胜啦！",
-  "过关啦！所有大狮子都像大猫咪一样乖乖睡着啦！天天向神祷告真平安！"
-]);
+  "没关系哦，再记一下这个好听的故事吧！"
+].forEach(t => addLine(t, "00_common"));
 
-ctx.BIBLE_BOOKS.forEach(b => {
+ctx.BIBLE_BOOKS.forEach((b, bIdx) => {
+  const bucket = `${String(bIdx + 1).padStart(2, "0")}_${b.id}`;
   b.stories.forEach(st => {
+    const vRef = st.verseRef || st.ref || "";
     st.pages.forEach((p, idx) => {
-      lines.add(p.text);
+      addLine(p.text, bucket);
       if (idx === st.pages.length - 1) {
-        lines.add(`${p.text} 记住金句：${st.verse}`);
+        addLine(`${p.text} 记住金句：${st.verse}`, bucket);
       }
     });
+    if (st.verse) {
+      addLine(`圣经金句，${vRef}：${st.verse}`, bucket);
+    }
     if (st.game) {
-      if (st.game.instruction) lines.add(st.game.instruction);
-      if (st.game.winMsg) lines.add(`过关啦！${st.game.winMsg}`);
+      if (st.game.instruction) addLine(st.game.instruction, bucket);
+      const winMsg = st.game.winMsg || `太棒啦！你顺利完成了《${st.title}》的互动挑战！`;
+      addLine(`过关啦！${winMsg}`, bucket);
       if (Array.isArray(st.game.targets)) {
-        st.game.targets.forEach(t => { if (t.tip) lines.add(t.tip); });
+        st.game.targets.forEach(t => { if (t.tip) addLine(t.tip, bucket); });
       }
       if (Array.isArray(st.game.steps)) {
-        st.game.steps.forEach(s => { if (s.action) lines.add(s.action); });
+        st.game.steps.forEach(s => { if (s.action) addLine(s.action, bucket); });
       }
     }
     if (st.quizzes) {
       Object.values(st.quizzes).forEach(q => {
-        if (q.q) lines.add(q.q);
+        if (q && q.q) addLine(q.q, bucket);
       });
     }
-    lines.add(`答对啦！真棒！${st.verse}`);
-    lines.add(`没关系哦，再记一下这个好听的故事吧！${st.verse}`);
+    addLine(`答对啦！真棒！${st.verse}`, bucket);
+    addLine(`没关系哦，再记一下这个好听的故事吧！${st.verse}`, bucket);
   });
 });
 
-process.stdout.write(JSON.stringify([...lines]));
+const result = [];
+for (const [text, buckets] of textBuckets.entries()) {
+  const chosen = buckets.has("00_common") || buckets.size > 1 ? "00_common" : [...buckets][0];
+  result.push([text, chosen]);
+}
+process.stdout.write(JSON.stringify(result));
 """
 
 
@@ -118,13 +124,27 @@ def extract_all_lines():
     return json.loads(res.stdout)
 
 
-sem = asyncio.Semaphore(8)
-stats = {"skip": 0, "ok": 0, "fail": 0}
+def build_existing_cache_index():
+    """扫描 voices/ 下所有已有 MP3（含旧版平铺文件与已有子目录文件），按文件名索引以零成本复用！"""
+    cache = {}
+    if not os.path.isdir(VOICE_DIR):
+        return cache
+    for root, _, files in os.walk(VOICE_DIR):
+        for fn in files:
+            if fn.endswith(".mp3"):
+                full = os.path.join(root, fn)
+                if os.path.getsize(full) > 800 and fn not in cache:
+                    cache[fn] = full
+    return cache
 
 
-async def synth_one(idx, total, text, filepath):
+sem = asyncio.Semaphore(10)
+stats = {"reuse": 0, "ok": 0, "fail": 0}
+
+
+async def synth_one(total, text, filepath):
     if os.path.exists(filepath) and os.path.getsize(filepath) > 800:
-        stats["skip"] += 1
+        stats["reuse"] += 1
         return
     async with sem:
         for attempt in range(1, 5):
@@ -138,40 +158,85 @@ async def synth_one(idx, total, text, filepath):
                 await comm.save(filepath)
                 if os.path.exists(filepath) and os.path.getsize(filepath) > 500:
                     stats["ok"] += 1
-                    done = stats["skip"] + stats["ok"]
-                    if done % 60 == 0 or done == total:
-                        print(f"  🎙️ 进度：{done}/{total} (新合成 {stats['ok']} / 已缓存 {stats['skip']})", flush=True)
-                    await asyncio.sleep(0.05)
+                    done = stats["reuse"] + stats["ok"]
+                    if stats["ok"] % 40 == 0 or done == total:
+                        print(f"  🎙️ 进度：{done}/{total} (新合成 {stats['ok']} / 已复用 {stats['reuse']})", flush=True)
+                    await asyncio.sleep(0.03)
                     return
             except Exception:
-                await asyncio.sleep(0.9 * attempt)
+                await asyncio.sleep(0.8 * attempt)
         stats["fail"] += 1
-        print(f"  ❌ 失败: {text[:28]}...", flush=True)
+        print(f"  ❌ 失败: {text[:32]}...", flush=True)
 
 
 async def main():
     os.makedirs(VOICE_DIR, exist_ok=True)
-    lines = extract_all_lines()
-    print(f"📖 共提取 {len(lines)} 句故事与题库台词，开始用【亚伯拉罕声线】增量合成 MP3...", flush=True)
+    items = extract_all_lines()
+    existing = build_existing_cache_index()
+    print(f"📖 共提取 {len(items)} 条有效台词（本地已有 {len(existing)} 条可复用缓存），开始分目录整理与增量合成...", flush=True)
 
     voice_map = {}
+    active_paths = set()
     tasks = []
-    for idx, text in enumerate(lines):
+
+    for text, bucket in items:
         h = hashlib.md5(text.encode("utf-8")).hexdigest()[:10]
         fname = f"abraham_{h}.mp3"
-        fpath = os.path.join(VOICE_DIR, fname)
-        voice_map[text] = f"voices/{fname}"
-        tasks.append(synth_one(idx, len(lines), text, fpath))
+        bdir = os.path.join(VOICE_DIR, bucket)
+        os.makedirs(bdir, exist_ok=True)
+        fpath = os.path.join(bdir, fname)
+        rel_path = f"voices/{bucket}/{fname}"
+
+        # 若目标路径不存在，但本地缓存中已有相同 MD5 的音频，则直接迁移/复用！
+        if not (os.path.exists(fpath) and os.path.getsize(fpath) > 800):
+            if fname in existing and os.path.exists(existing[fname]):
+                src = existing[fname]
+                if os.path.abspath(src) != os.path.abspath(fpath):
+                    shutil.copy2(src, fpath)
+
+        voice_map[text] = rel_path
+        active_paths.add(os.path.abspath(fpath))
+        tasks.append(synth_one(len(items), text, fpath))
 
     await asyncio.gather(*tasks)
 
+    # 清理不再使用的旧平铺文件及过时孤立 MP3，确保根目录整洁无截断
+    removed = 0
+    for root, dirs, files in os.walk(VOICE_DIR, topdown=False):
+        for fn in files:
+            if fn.endswith(".mp3"):
+                full = os.path.abspath(os.path.join(root, fn))
+                if full not in active_paths:
+                    try:
+                        os.remove(full)
+                        removed += 1
+                    except OSError:
+                        pass
+        if os.path.abspath(root) != os.path.abspath(VOICE_DIR):
+            try:
+                if not os.listdir(root):
+                    os.rmdir(root)
+            except OSError:
+                pass
+
+    # 只写入实际存在且非空的 MP3 映射
+    valid_map = {}
+    for text, rel in voice_map.items():
+        full = os.path.join(BASE_DIR, rel.replace("/", os.sep))
+        if os.path.exists(full) and os.path.getsize(full) > 500:
+            valid_map[text] = rel
+
     with open(MAP_JS_PATH, "w", encoding="utf-8") as f:
-        f.write("// 自动生成的亚伯拉罕语音索引表（供离线直连播放）\n")
+        f.write("// 自动生成的亚伯拉罕语音索引表（按圣经 66 卷分目录存储，供离线与网页直连播放）\n")
         f.write("const ABRAHAM_VOICE_MAP = ")
-        json.dump(voice_map, f, ensure_ascii=False, indent=2)
+        json.dump(valid_map, f, ensure_ascii=False, indent=2)
         f.write(";\n")
 
-    print(f"✅ 游戏 5 亚伯拉罕语音包完成！总计 {len(lines)} 句（新生成 {stats['ok']}，跳过 {stats['skip']}，失败 {stats['fail']}）", flush=True)
+    print(
+        f"✅ 完成！有效映射 {len(valid_map)}/{len(items)} 条"
+        f"（新合成 {stats['ok']} / 复用 {stats['reuse']} / 失败 {stats['fail']} / 清理旧冗余 {removed} 个）",
+        flush=True
+    )
 
 
 if __name__ == "__main__":

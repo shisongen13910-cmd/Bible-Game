@@ -724,8 +724,9 @@ function bbDynamicSceneSvg(scene, alt = "") {
     const [bx, by, r] = badgeSpots[idx];
     return `
       <g transform="translate(${bx},${by})">
-        <circle cx="0" cy="0" r="${r}" fill="#fffdf6" fill-opacity="0.88" stroke="#f0c869" stroke-width="3"/>
-        <text x="0" y="${Math.round(r * 0.34)}" text-anchor="middle" font-size="${Math.round(r * 0.96)}">${em}</text>
+        <circle cx="0" cy="0" r="${r + 4}" fill="#fde68a" fill-opacity="0.34"/>
+        <circle cx="0" cy="0" r="${r}" fill="#fffdf6" fill-opacity="0.95" stroke="#eab308" stroke-width="3"/>
+        <text x="0" y="${Math.round(r * 0.34)}" text-anchor="middle" font-size="${Math.round(r * 0.92)}" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${em}</text>
       </g>
     `;
   }).join("");
@@ -746,6 +747,41 @@ function bbDynamicSceneSvg(scene, alt = "") {
   `);
 }
 
+let _bbSvgUid = 0;
+
+// 修复 Safari / WebKit 在隐藏视图与当前视图共享 SVG <defs> ID 时渐变消失的问题
+function bbScopeSvgIds(svgHtml) {
+  const prefix = `bbsvg${++_bbSvgUid}_`;
+  return svgHtml
+    .replace(/id="(bb-[^"]+)"/g, `id="${prefix}$1"`)
+    .replace(/url\(#(bb-[^)]+)\)/g, `url(#${prefix}$1)`);
+}
+
+// 实际存在于 assets/ 目录中的高清 AI 水彩真图清单（避免无真图故事触发数百次无效 404 请求）
+const BB_REAL_ART_SET = new Set([
+  "story_ark.jpg",
+  "story_cana.jpg",
+  "story_creation.jpg",
+  "story_daniel.jpg",
+  "story_david.jpg",
+  "story_four_friends.jpg",
+  "story_jericho.jpg",
+  "story_jesus_children.jpg",
+  "story_jonah.jpg",
+  "story_joseph.jpg",
+  "story_loaves.jpg",
+  "story_moses_basket.jpg",
+  "story_nativity.jpg",
+  "story_pentecost.jpg",
+  "story_peter_water.jpg",
+  "story_redsea.jpg",
+  "story_samaritan.jpg",
+  "story_shepherd.jpg",
+  "story_storm.jpg",
+  "story_wisemen.jpg",
+  "story_zacchaeus.jpg"
+]);
+
 function renderStoryArt(filename, alt = "圣经绘本插画", scene = null) {
   let fallback = BB_FALLBACK_SVGS[filename];
   if (!fallback && scene) {
@@ -760,12 +796,18 @@ function renderStoryArt(filename, alt = "圣经绘本插画", scene = null) {
     `);
   }
 
+  const scopedFallback = bbScopeSvgIds(fallback);
+  const safeAlt = String(alt || "").replace(/"/g, "&quot;");
+  const realImgHtml = BB_REAL_ART_SET.has(filename)
+    ? `<img class="bb-real-img" src="assets/${filename}" alt="${safeAlt}"
+            onload="this.classList.add('loaded');"
+            onerror="this.style.display='none';" />`
+    : "";
+
   return `
     <div class="bb-art-wrap">
-      <img class="bb-real-img" src="assets/${filename}" alt="${alt}"
-           onload="this.classList.add('loaded');"
-           onerror="this.style.display='none';" />
-      <div class="bb-svg-fallback">${fallback}</div>
+      ${realImgHtml}
+      <div class="bb-svg-fallback">${scopedFallback}</div>
     </div>
   `;
 }

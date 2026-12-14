@@ -27,10 +27,11 @@ const appState = {
 
 let actx = null;
 let activeVoiceAudio = null;
+let sharedVoiceEl = null;
 
 const bgmCtrl = {
   audio: null,
-  sources: ["bgm.mp3", "bgm.wav"],
+  sources: ["bgm.wav", "bgm.mp3"],
   baseVol: 0.35,
   duckTimer: null,
   useFallbackSynth: false,
@@ -182,6 +183,15 @@ function speakWithAbrahamFallback(text) {
   } catch (e) {}
 }
 
+function getSharedVoiceAudio() {
+  if (!sharedVoiceEl) {
+    sharedVoiceEl = new Audio();
+    sharedVoiceEl.preload = "auto";
+    sharedVoiceEl.setAttribute("playsinline", "true");
+  }
+  return sharedVoiceEl;
+}
+
 function speak(text) {
   stopSpeak();
   if (!appState.voiceEnabled || !text) return;
@@ -189,13 +199,15 @@ function speak(text) {
   const mp3Path = (typeof ABRAHAM_VOICE_MAP !== "undefined") ? ABRAHAM_VOICE_MAP[text] : null;
   if (mp3Path) {
     try {
-      const audio = new Audio(mp3Path);
+      const audio = getSharedVoiceAudio();
       activeVoiceAudio = audio;
       audio.onended = () => { if (activeVoiceAudio === audio) activeVoiceAudio = null; };
       audio.onerror = () => {
         if (activeVoiceAudio === audio) activeVoiceAudio = null;
         speakWithAbrahamFallback(text);
       };
+      audio.src = mp3Path;
+      audio.currentTime = 0;
       const p = audio.play();
       if (p !== undefined) {
         p.catch(() => {
@@ -212,7 +224,12 @@ function speak(text) {
 
 function stopSpeak() {
   if (activeVoiceAudio) {
-    try { activeVoiceAudio.pause(); activeVoiceAudio.currentTime = 0; } catch (e) {}
+    try {
+      activeVoiceAudio.onended = null;
+      activeVoiceAudio.onerror = null;
+      activeVoiceAudio.pause();
+      activeVoiceAudio.currentTime = 0;
+    } catch (e) {}
     activeVoiceAudio = null;
   }
   if ("speechSynthesis" in window) {
@@ -338,11 +355,14 @@ function updateShelfSummaryCounts() {
   if (tOld) tOld.textContent = `📜 旧约 ${oldBooks.length} 卷 (${oldStories} 故事)`;
   if (tNew) tNew.textContent = `✝️ 新约 ${newBooks.length} 卷 (${newStories} 故事)`;
 
+  const totalQuizCount = BIBLE_BOOKS.reduce((sum, b) =>
+    sum + b.stories.reduce((s2, st) => s2 + Object.keys(st.quizzes || {}).length, 0), 0
+  );
   const note = document.getElementById("future-shelf-note");
   if (note) {
     note.innerHTML = allBooks === 66
-      ? `🏆 <strong>全本圣经 66 卷大满贯！</strong>已按正典顺序完整收录旧约 ${oldBooks.length} 卷（${oldStories} 故事）＋ 新约 ${newBooks.length} 卷（${newStories} 故事），总计 ${totalStories} 个互动故事 × ${totalStories * 3} 道分层问答（配全套亚伯拉罕朗读与专属背景音乐），随时还可继续往单卷内追加更多细分故事！`
-      : `✨ <strong>模块化书卷宝库</strong>：目前已完整收录 ${allBooks} 卷核心圣经书卷 × ${totalStories} 个章节故事 × ${totalStories * 3} 道分层问答（配专属亚伯拉罕朗读与书卷学院背景音乐）；后续可随时继续按卷扩充更多旧约与新约书卷！`;
+      ? `🏆 <strong>全本圣经 66 卷大满贯！</strong>已按正典顺序完整收录旧约 ${oldBooks.length} 卷（${oldStories} 故事）＋ 新约 ${newBooks.length} 卷（${newStories} 故事），总计 ${totalStories} 个互动故事 × ${totalQuizCount} 道 4 档深度问答（全部配备和合本原句金句、章节编号、主日学教师讨论引导与全套亚伯拉罕离线语音）！`
+      : `✨ <strong>模块化书卷宝库</strong>：目前已完整收录 ${allBooks} 卷核心圣经书卷 × ${totalStories} 个章节故事 × ${totalQuizCount} 道分层问答（配专属亚伯拉罕朗读与书卷学院背景音乐）；后续可随时继续按卷扩充更多旧约与新约书卷！`;
   }
 }
 
@@ -514,6 +534,13 @@ function bindGlobalEvents() {
     const st = getCurrentStory();
     if (st) speak(st.pages[appState.pageIdx].text);
   });
+  const readVerseBtn = document.getElementById("btn-read-verse");
+  if (readVerseBtn) {
+    readVerseBtn.addEventListener("click", () => {
+      const st = getCurrentStory();
+      if (st) speak(`圣经金句，${st.verseRef || st.ref}：${st.verse}`);
+    });
+  }
   document.getElementById("btn-go-game").addEventListener("click", () => switchStudioStep("game"));
 
   // Step 2 游戏控制按钮
@@ -533,13 +560,25 @@ function bindGlobalEvents() {
   });
   document.getElementById("btn-speak-quiz").addEventListener("click", () => {
     const st = getCurrentStory();
-    if (st) speak(st.quizzes[appState.quizTier].q);
+    if (st && st.quizzes[appState.quizTier]) speak(st.quizzes[appState.quizTier].q);
   });
+  const tipToggleBtn = document.getElementById("btn-toggle-teacher-tip");
+  if (tipToggleBtn) {
+    tipToggleBtn.addEventListener("click", () => {
+      const box = document.getElementById("teacher-tip-box");
+      if (!box) return;
+      const isHidden = box.classList.toggle("hidden");
+      tipToggleBtn.textContent = isHidden ? "👩‍🏫 展开教师引导与福音连结" : "🔼 收起教师引导要点";
+    });
+  }
   document.querySelectorAll(".qf-team-btn").forEach(btn => {
     btn.addEventListener("click", () => addClassroomScore(btn.dataset.award, 1));
   });
   document.getElementById("btn-try-next-tier").addEventListener("click", () => {
-    const order = ["sprout", "grow", "hero"];
+    const st = getCurrentStory();
+    const order = (st && st.quizzes && st.quizzes.deep)
+      ? ["sprout", "grow", "hero", "deep"]
+      : ["sprout", "grow", "hero"];
     const next = order[(order.indexOf(appState.quizTier) + 1) % order.length];
     appState.quizTier = next;
     renderCurrentQuiz(true);
@@ -834,8 +873,16 @@ function renderStoryPage(autoSpeak) {
   if (!st) return;
 
   const page = st.pages[appState.pageIdx];
+  const vRef = st.verseRef || st.ref;
   document.getElementById("theatre-art-box").innerHTML = renderStoryArt(st.img, st.title, st.scene);
-  document.getElementById("theatre-verse-ribbon").textContent = `✨ 金句：${st.verse}`;
+  const vTextEl = document.getElementById("theatre-verse-text");
+  const vRefEl = document.getElementById("theatre-verse-ref");
+  if (vTextEl && vRefEl) {
+    vTextEl.textContent = `📖 金句：「${st.verse}」`;
+    vRefEl.textContent = `—— ${vRef}`;
+  } else {
+    document.getElementById("theatre-verse-ribbon").textContent = `📖 金句：「${st.verse}」—— ${vRef}`;
+  }
   document.getElementById("story-page-tag").textContent = page.tag;
   document.getElementById("story-page-text").textContent = page.text;
 
@@ -866,10 +913,12 @@ function mountCurrentMiniGame() {
   document.getElementById("mg-instruction").textContent = st.game.instruction;
   document.getElementById("mg-win-banner").classList.add("hidden");
 
+  const book = getCurrentBook();
   const mountBox = document.getElementById("minigame-mount");
   appState.activeGameCleanup = MiniGames.mount(mountBox, st.game, {
     playSfx,
     speak,
+    story: { id: st.id, title: st.title, ref: st.ref, bookName: book ? book.name : "" },
     onWin: (msg) => {
       playSfx("win");
       launchConfetti(100);
@@ -883,18 +932,46 @@ function mountCurrentMiniGame() {
   speak(st.game.instruction);
 }
 
-// --- Step 3: 渲染 3 档趣味问答 ---
+// --- Step 3: 渲染 4 档趣味问答与主日学深入讨论 ---
 function renderCurrentQuiz(autoSpeak) {
   const st = getCurrentStory();
   if (!st) return;
 
+  if (!st.quizzes[appState.quizTier]) {
+    appState.quizTier = "sprout";
+  }
+
   document.querySelectorAll("#quiz-tier-chips .tier-btn").forEach(btn => {
+    const exists = Boolean(st.quizzes[btn.dataset.tier]);
+    btn.classList.toggle("hidden", !exists);
     btn.classList.toggle("active", btn.dataset.tier === appState.quizTier);
   });
 
   const qObj = st.quizzes[appState.quizTier] || st.quizzes.sprout;
+  const vRef = st.verseRef || st.ref;
   document.getElementById("quiz-mini-art").innerHTML = renderStoryArt(st.img, st.title, st.scene);
   document.getElementById("quiz-question-text").textContent = qObj.q;
+
+  // 渲染主日学课堂深入讨论卡与教师引导
+  const discCard = document.getElementById("sunday-discuss-card");
+  const discList = document.getElementById("sdc-questions-list");
+  const tipBox = document.getElementById("teacher-tip-box");
+  const tipText = document.getElementById("teacher-tip-text");
+  const tipBtn = document.getElementById("btn-toggle-teacher-tip");
+  if (discCard && discList) {
+    if (Array.isArray(st.discuss) && st.discuss.length > 0) {
+      discCard.classList.remove("hidden");
+      discList.innerHTML = st.discuss.map(item => `<li>${item}</li>`).join("");
+      if (tipBox && tipText && tipBtn) {
+        tipBox.classList.add("hidden");
+        tipBtn.classList.toggle("hidden", !st.teacherTip);
+        tipBtn.textContent = "👩‍🏫 展开教师引导与福音连结";
+        tipText.textContent = st.teacherTip || "";
+      }
+    } else {
+      discCard.classList.add("hidden");
+    }
+  }
 
   const book = getCurrentBook();
   const nextBtn = document.getElementById("btn-next-story");
@@ -908,8 +985,13 @@ function renderCurrentQuiz(autoSpeak) {
   }
 
   const feedback = document.getElementById("quiz-feedback");
+  const explainEl = document.getElementById("qf-explain");
   feedback.classList.add("hidden");
   feedback.classList.remove("gentle");
+  if (explainEl) {
+    explainEl.classList.add("hidden");
+    explainEl.textContent = "";
+  }
   syncQuizClassroomAwardVisibility();
 
   // 打乱选项顺序，避免正确答案总在第一位
@@ -932,19 +1014,28 @@ function renderCurrentQuiz(autoSpeak) {
       });
 
       feedback.classList.remove("hidden");
+      if (explainEl) {
+        if (qObj.explain) {
+          explainEl.textContent = `💡 经文解析：${qObj.explain}`;
+          explainEl.classList.remove("hidden");
+        } else {
+          explainEl.classList.add("hidden");
+        }
+      }
+
       if (opt.isRight) {
         playSfx("win");
         launchConfetti(75);
         markStoryStepDone(st.id, "quiz");
         document.getElementById("qf-title").textContent = "🎉 答对啦！点亮问答勋章星！";
-        document.getElementById("qf-verse").textContent = `📖 ${st.ref} · ${st.verse}`;
+        document.getElementById("qf-verse").textContent = `📖 和合本金句：「${st.verse}」—— ${vRef}`;
         speak(`答对啦！真棒！${st.verse}`);
       } else {
         btn.classList.add("wrong");
         feedback.classList.add("gentle");
         playSfx("gentle");
         document.getElementById("qf-title").textContent = "💛 没关系，正确答案已经用绿色标出来啦！";
-        document.getElementById("qf-verse").textContent = `📖 ${st.ref} · ${st.verse}`;
+        document.getElementById("qf-verse").textContent = `📖 和合本金句：「${st.verse}」—— ${vRef}`;
         speak(`没关系哦，再记一下这个好听的故事吧！${st.verse}`);
       }
       syncQuizClassroomAwardVisibility();

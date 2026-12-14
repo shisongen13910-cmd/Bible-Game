@@ -848,15 +848,49 @@ html, body {
 
 .verse-ribbon {
   margin-top: 10px;
-  background: #fff7dd;
-  border: 2px solid #f2ca6b;
-  border-radius: 14px;
-  padding: 9px 14px;
+  background: linear-gradient(135deg, #fff9e3 0%, #fff1c2 100%);
+  border: 2px solid #f0be4d;
+  border-radius: 16px;
+  padding: 10px 14px;
   font-size: 0.94rem;
   font-weight: 800;
-  color: #7c4208;
-  text-align: center;
+  color: #6b3706;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.55;
 }
+.verse-ribbon-body {
+  flex: 1;
+  text-align: left;
+}
+.verse-ref-pill {
+  display: inline-block;
+  margin-left: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #e6b244;
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #92400e;
+  white-space: nowrap;
+}
+.verse-speak-btn {
+  flex-shrink: 0;
+  background: #fff;
+  color: #7c4208;
+  border: 2px solid #e8b038;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.verse-speak-btn:hover { background: #ffe8a3; }
 
 .theatre-text-col {
   display: flex;
@@ -1085,52 +1119,94 @@ html, body {
 .seq-desc { font-size: 0.78rem; color: var(--ink-muted); margin-top: 3px; }
 .mg-seq-actions { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
 
-/* 游戏 4：放大镜寻宝 */
+/* 游戏 4：放大镜寻宝（水彩风景 SVG + 高对比度发光绘本徽章） */
 .mg-search-stage {
   position: relative;
-  height: 300px;
+  height: 310px;
   border-radius: 18px;
   overflow: hidden;
   border: 3px solid #e5cfa2;
-  cursor: none;
+  background: #eaf7ff;
+  touch-action: manipulation;
 }
-.mg-decor-prop { position: absolute; font-size: 2.2rem; opacity: 0.72; pointer-events: none; transform: translate(-50%, -50%); }
+.mg-search-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mg-stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
 .mg-magnifier-ring {
   position: absolute;
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   border: 4px solid #f59e0b;
-  background: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 0 18px rgba(245, 185, 53, 0.65);
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 22px rgba(245, 185, 53, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 20;
   opacity: 0;
+  transition: opacity 0.15s ease;
 }
 .mg-hidden-target {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.24);
-  font-size: 2rem;
+  border: 3px solid rgba(245, 179, 36, 0.85);
+  background: rgba(255, 252, 240, 0.92);
+  box-shadow: 0 4px 14px rgba(92, 58, 16, 0.22), 0 0 0 4px rgba(255, 255, 255, 0.45);
+  font-size: 1.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   z-index: 12;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  animation: treasureGlow 2.4s ease-in-out infinite;
 }
-.mg-hidden-target:hover { transform: translate(-50%, -50%) scale(1.22); }
+@keyframes treasureGlow {
+  0%, 100% { box-shadow: 0 4px 14px rgba(92, 58, 16, 0.22), 0 0 0 4px rgba(254, 240, 138, 0.45); }
+  50% { box-shadow: 0 6px 18px rgba(217, 119, 6, 0.34), 0 0 0 7px rgba(254, 240, 138, 0.72); }
+}
+.mg-hidden-target:hover { transform: translate(-50%, -50%) scale(1.16); }
 .mg-hidden-target.found {
   background: #dcfce7;
   border: 3px solid #22c55e;
-  box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
-  transform: translate(-50%, -50%) scale(1.16);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.55);
+  transform: translate(-50%, -50%) scale(1.12);
+  animation: none;
+}
+.ht-emo { line-height: 1; }
+.ht-check {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
 }
 .mg-search-checklist { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .mg-check-pill {
@@ -1171,15 +1247,15 @@ html, body {
   overflow: hidden;
   border: 3px solid #9db4d8;
 }
-.mg-star-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mg-star-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .mg-star-node {
   position: absolute;
   transform: translate(-50%, -50%);
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  border: 2px solid rgba(253, 224, 71, 0.6);
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(253, 224, 71, 0.72);
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -1188,6 +1264,7 @@ html, body {
   justify-content: center;
   font-weight: 900;
   font-size: 0.78rem;
+  z-index: 5;
 }
 .mg-star-node.is-next {
   background: rgba(253, 224, 71, 0.35);
@@ -1197,20 +1274,20 @@ html, body {
 }
 .mg-star-node.is-lit { background: #facc15; color: #5c3106; border-color: #fff; }
 @keyframes pulseStar { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.18); } }
-.mg-camels-row { position: absolute; bottom: 16px; left: 10%; font-size: 1.7rem; transition: left 0.4s ease; }
-.mg-bethlehem-home { position: absolute; bottom: 18px; right: 24px; font-size: 2.1rem; }
+.mg-camels-row { position: absolute; bottom: 16px; left: 10%; font-size: 1.7rem; transition: left 0.4s ease; z-index: 4; }
+.mg-bethlehem-home { position: absolute; bottom: 18px; right: 24px; font-size: 2.1rem; z-index: 4; }
 
-/* 游戏 8：彼得海面行走 */
+/* 游戏 8：信心踏步 */
 .mg-water-stage {
   position: relative;
   height: 220px;
   border-radius: 18px;
-  background: linear-gradient(180deg, #ffd7aa 0%, #fff0c7 42%, #6ec5e6 42%, #3b93bd 100%);
+  background: #eaf6ff;
   border: 3px solid #93c5fd;
   overflow: hidden;
 }
-.mg-peter-char { position: absolute; top: 44%; font-size: 2.8rem; transition: left 0.35s ease; }
-.mg-jesus-goal { position: absolute; top: 40%; right: 6%; font-size: 3rem; }
+.mg-peter-char { position: absolute; top: 44%; font-size: 2.8rem; transition: left 0.35s ease; z-index: 4; }
+.mg-jesus-goal { position: absolute; top: 40%; right: 6%; font-size: 3rem; z-index: 4; }
 .mg-rhythm-beacon {
   position: absolute;
   top: 14px;
@@ -1219,37 +1296,30 @@ html, body {
   padding: 7px 18px;
   border-radius: 999px;
   font-weight: 900;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
+  white-space: nowrap;
+  z-index: 5;
 }
 .mg-rhythm-beacon.golden { background: #fef08a; color: #78350f; border: 2px solid #f59e0b; box-shadow: 0 0 16px #fde047; }
 .mg-rhythm-beacon.wave { background: #dbeafe; color: #1e3a8a; border: 2px solid #60a5fa; }
 
-/* 游戏 9：建磐石小屋 */
+/* 游戏 9：同心建造 SVG 舞台 */
 .mg-house-stage {
   position: relative;
-  height: 240px;
+  height: 256px;
   border-radius: 18px;
-  background: linear-gradient(180deg, #bfe7ff 0%, #e9f6ff 66%, #96c978 66%, #75b059 100%);
+  background: #e9f6ff;
   border: 3px solid #cbd5e1;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 18px;
+  padding-bottom: 14px;
+  overflow: hidden;
 }
-.mg-rain-layer { position: absolute; top: 14px; font-size: 2rem; letter-spacing: 12px; }
-.mg-house-preview { display: flex; flex-direction: column; align-items: center; }
-.hb-roof { font-size: 3.6rem; line-height: 0.8; color: #ef4444; }
-.hb-wall {
-  width: 150px;
-  height: 82px;
-  background: #fff7df;
-  border: 4px solid #8b5a2b;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  font-size: 2rem;
-}
+.mg-rain-layer { position: absolute; top: 12px; font-size: 2rem; letter-spacing: 12px; z-index: 6; }
+.mg-house-preview { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hb-svg-house { width: 250px; height: 162px; display: block; filter: drop-shadow(0 6px 10px rgba(80, 54, 24, 0.14)); }
+.hb-part { transition: opacity 0.25s ease; }
 .hb-base {
   min-width: 220px;
   text-align: center;
@@ -1407,6 +1477,10 @@ html, body {
   background: linear-gradient(180deg, #9a3412 0%, #ea580c 55%, #f97316 100%);
   border-color: #fb923c;
 }
+.mg-storm-stage.grace-theme {
+  background: linear-gradient(180deg, #4f46e5 0%, #818cf8 48%, #f59e0b 100%);
+  border-color: #c4b5fd;
+}
 .mg-march-stage { text-align: center; padding: 12px 0; }
 .mg-march-target { font-size: 4.2rem; display: inline-block; margin-bottom: 10px; }
 .mg-march-target.shake-pop { animation: marchShake 0.28s ease; }
@@ -1491,6 +1565,13 @@ html, body {
   cursor: pointer;
 }
 .tier-btn.active { background: #ffe8a3; border-color: #e69a12; color: #5c3106; }
+.tier-btn.tier-deep { border-color: #f59e0b; color: #9a3412; background: #fff7ed; }
+.tier-btn.tier-deep.active {
+  background: linear-gradient(135deg, #fed7aa 0%, #fde68a 100%);
+  border-color: #ea580c;
+  color: #7c2d12;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.22);
+}
 
 .quiz-stage-box {
   display: grid;
@@ -1552,7 +1633,75 @@ html, body {
 .quiz-feedback.gentle { background: #fffbeb; border-color: #fcd34d; }
 .qf-title { font-size: 1.12rem; font-weight: 900; color: #166534; }
 .quiz-feedback.gentle .qf-title { color: #b45309; }
-.qf-verse { margin-top: 4px; font-size: 0.92rem; font-weight: 700; color: var(--ink-muted); }
+.qf-explain {
+  margin-top: 8px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.84);
+  border-left: 4px solid #f59e0b;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  font-weight: 700;
+  color: #4b3216;
+}
+.qf-verse {
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: #fff9e6;
+  border: 1.5px solid #f0cb72;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #7c4208;
+  line-height: 1.55;
+}
+
+/* 主日学课堂深入讨论与教师引导卡 */
+.sunday-discuss-card {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #fffdf7 0%, #fef6e1 100%);
+  border: 2.5px solid #e7c986;
+  border-radius: 20px;
+  padding: 16px 20px;
+}
+.sdc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.sdc-title {
+  font-size: 1.04rem;
+  font-weight: 900;
+  color: #7c420e;
+}
+.sdc-tip-btn {
+  padding: 5px 14px;
+  font-size: 0.84rem;
+}
+.sdc-questions-list {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  font-weight: 700;
+  color: #4a331d;
+}
+.teacher-tip-box {
+  margin-top: 12px;
+  padding: 11px 14px;
+  background: #f0fdf4;
+  border: 2px solid #86efac;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #14532d;
+  font-weight: 700;
+}
 
 .qf-classroom-award {
   margin-top: 10px;

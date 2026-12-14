@@ -13,7 +13,7 @@ function registerBook(bookDef) {
 /**
  * 简洁构建单个完整故事对象（保证 3 页绘本 + 1 套定制小游戏 + 3 档年龄题结构 100% 统一）
  */
-function makeStory({ id, title, ref, img, scene, verse, pages, game, quizzes }) {
+function makeStory({ id, title, ref, img, scene, verse, verseRef, pages, game, quizzes, discuss, teacherTip }) {
   const formattedPages = pages.map((p, i) => {
     if (typeof p === "string") {
       return { tag: `第 ${i + 1} 页`, text: p };
@@ -28,8 +28,18 @@ function makeStory({ id, title, ref, img, scene, verse, pages, game, quizzes }) 
       { icon: q[2][0], text: q[2][1] },
       { icon: q[3][0], text: q[3][1] }
     ],
-    answer: q[4] || 0
+    answer: q[4] || 0,
+    explain: q[5] || ""
   });
+
+  const builtQuizzes = {
+    sprout: fmtQuiz(quizzes.sprout),
+    grow: fmtQuiz(quizzes.grow),
+    hero: fmtQuiz(quizzes.hero)
+  };
+  if (quizzes.deep) {
+    builtQuizzes.deep = fmtQuiz(quizzes.deep);
+  }
 
   return {
     id,
@@ -38,14 +48,53 @@ function makeStory({ id, title, ref, img, scene, verse, pages, game, quizzes }) 
     img: img || `${id}.jpg`,
     scene: scene || null,
     verse,
+    verseRef: verseRef || ref,
     pages: formattedPages,
     game,
-    quizzes: {
-      sprout: fmtQuiz(quizzes.sprout),
-      grow: fmtQuiz(quizzes.grow),
-      hero: fmtQuiz(quizzes.hero)
-    }
+    quizzes: builtQuizzes,
+    discuss: Array.isArray(discuss) ? discuss : [],
+    teacherTip: teacherTip || ""
   };
+}
+
+/**
+ * 课程升级包合并入口：按 story.id 精准升级和合本原句金句 + 章节编号、
+ * 故事专属小游戏参数（杜绝串台）、第 4 档深度思辨题与主日学课堂讨论引导。
+ */
+function applyCurriculumPack(pack) {
+  if (!pack || typeof pack !== "object") return;
+  const fmtDeep = (q) => ({
+    q: q[0],
+    options: [
+      { icon: q[1][0], text: q[1][1] },
+      { icon: q[2][0], text: q[2][1] },
+      { icon: q[3][0], text: q[3][1] }
+    ],
+    answer: typeof q[4] === "number" ? q[4] : 0,
+    explain: q[5] || ""
+  });
+
+  window.BIBLE_BOOKS.forEach(book => {
+    book.stories.forEach(st => {
+      const p = pack[st.id];
+      if (!p) return;
+      if (p.verse) st.verse = p.verse;
+      if (p.verseRef) st.verseRef = p.verseRef;
+      if (p.gamePatch && st.game) {
+        Object.assign(st.game, p.gamePatch);
+      }
+      if (p.deep) {
+        st.quizzes.deep = fmtDeep(p.deep);
+      }
+      if (p.fixQuiz && st.quizzes) {
+        ["sprout", "grow", "hero"].forEach(k => {
+          if (p.fixQuiz[k]) st.quizzes[k] = fmtDeep(p.fixQuiz[k]);
+        });
+      }
+      if (Array.isArray(p.discuss)) st.discuss = p.discuss;
+      if (p.teacherTip) st.teacherTip = p.teacherTip;
+    });
+  });
 }
 
 // 常用小游戏快速配置工厂（确保 18 种引擎全部可为每个故事深度定制文案、图标与道具）

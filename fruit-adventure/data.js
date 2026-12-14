@@ -3,17 +3,17 @@
  * 面向主日学全龄混班（4~12岁）：少文字、强图画、全语音朗读、趣味与学习兼顾
  */
 
-// ==================== 一、圣灵的九种果子（加拉太书 5:22-23） ====================
+// ==================== 一、圣灵的九种果子（加拉太书 5:22-23 · 和合本原句金句） ====================
 const SPIRIT_FRUITS = [
-  { id: "love",         name: "仁爱", emoji: "🍎", color: "#ef4444", bg: "#fee2e2", verse: "彼此相爱，就像耶稣爱我们！" },
-  { id: "joy",          name: "喜乐", emoji: "🍊", color: "#f97316", bg: "#ffedd5", verse: "常常喜乐，心里充满阳光！" },
-  { id: "peace",        name: "和平", emoji: "🍐", color: "#84cc16", bg: "#ecfccb", verse: "不吵架不生气，作和平小天使！" },
-  { id: "patience",     name: "忍耐", emoji: "🍌", color: "#eab308", bg: "#fef9c3", verse: "慢慢等候不着急，主有最好时间！" },
-  { id: "kindness",     name: "恩慈", emoji: "🍑", color: "#ec4899", bg: "#fce7f3", verse: "用暖暖的爱心照顾需要帮助的人！" },
-  { id: "goodness",     name: "良善", emoji: "🍓", color: "#f43f5e", bg: "#ffe4e6", verse: "诚实正直做好事，讨天父欢喜！" },
-  { id: "faithfulness", name: "信实", emoji: "🍇", color: "#8b5cf6", bg: "#ede9fe", verse: "答应的事认真做到，让人放心！" },
-  { id: "gentleness",   name: "温柔", emoji: "🍒", color: "#14b8a6", bg: "#ccfbf1", verse: "轻轻说话、温柔对待每个人与小动物！" },
-  { id: "selfcontrol",  name: "节制", emoji: "🫐", color: "#3b82f6", bg: "#dbeafe", verse: "管好自己，该停的时候勇敢停下来！" }
+  { id: "love",         name: "仁爱", emoji: "🍎", color: "#ef4444", bg: "#fee2e2", verse: "「我赐给你们一条新命令，乃是叫你们彼此相爱；我怎样爱你们，你们也要怎样相爱。」—— 约翰福音 13:34" },
+  { id: "joy",          name: "喜乐", emoji: "🍊", color: "#f97316", bg: "#ffedd5", verse: "「你们要靠主常常喜乐。我再说，你们要喜乐。」—— 腓立比书 4:4" },
+  { id: "peace",        name: "和平", emoji: "🍐", color: "#84cc16", bg: "#ecfccb", verse: "「使人和睦的人有福了！因为他们必称为神的儿子。」—— 马太福音 5:9" },
+  { id: "patience",     name: "忍耐", emoji: "🍌", color: "#eab308", bg: "#fef9c3", verse: "「凡事谦虚、温柔、忍耐，用爱心互相宽容。」—— 以弗所书 4:2" },
+  { id: "kindness",     name: "恩慈", emoji: "🍑", color: "#ec4899", bg: "#fce7f3", verse: "「并要以恩慈相待，存怜悯的心，彼此饶恕，正如神在基督里饶恕了你们一样。」—— 以弗所书 4:32" },
+  { id: "goodness",     name: "良善", emoji: "🍓", color: "#f43f5e", bg: "#ffe4e6", verse: "「我们行善，不可丧志；若不灰心，到了时候就要收成。」—— 加拉太书 6:9" },
+  { id: "faithfulness", name: "信实", emoji: "🍇", color: "#8b5cf6", bg: "#ede9fe", verse: "「人在最小的事上忠心，在大事上也忠心。」—— 路加福音 16:10" },
+  { id: "gentleness",   name: "温柔", emoji: "🍒", color: "#14b8a6", bg: "#ccfbf1", verse: "「回答柔和，使怒消退；言语暴戾，触动怒气。」—— 箴言 15:1" },
+  { id: "selfcontrol",  name: "节制", emoji: "🫐", color: "#3b82f6", bg: "#dbeafe", verse: "「不轻易发怒的，胜过勇士；治服己心的，强如取城。」—— 箴言 16:32" }
 ];
 
 // ==================== 二、6 位 Q 版圣经小主角 ====================
@@ -119,6 +119,8 @@ const BIBLE_STORIES = [
     img: "story_creation.jpg",
     hasRealArt: true,
     ref: "创世记 1 章",
+    verse: "起初，神创造天地。",
+    verseRef: "创世记 1:1",
     shortStory: "天父用话语创造了光明、蓝天、大海、花草、太阳月亮，还有可爱的小动物和我们！神看一切都非常好！",
     questions: {
       sprout: {
@@ -156,6 +158,8 @@ const BIBLE_STORIES = [
     img: "story_ark.jpg",
     hasRealArt: true,
     ref: "创世记 6-9 章",
+    verse: "我把虹放在云彩中，这就可作我与地立约的记号了。",
+    verseRef: "创世记 9:13",
     shortStory: "挪亚听从神的话造了大木船，带着成对的小动物躲过大洪水。雨停后，神在天上挂出美丽的彩虹作约定的记号！",
     questions: {
       sprout: {
@@ -193,6 +197,8 @@ const BIBLE_STORIES = [
     img: "story_redsea.jpg",
     hasRealArt: true,
     ref: "出埃及记 14 章",
+    verse: "耶和华必为你们争战；你们只管静默，不要作声。",
+    verseRef: "出埃及记 14:14",
     shortStory: "前面是大海、后面有追兵，摩西顺服神举起手里的木杖，神立刻吹起大风分开红海，让大家走干地平安过去！",
     questions: {
       sprout: {
@@ -230,6 +236,8 @@ const BIBLE_STORIES = [
     img: "story_daniel.jpg",
     hasRealArt: true,
     ref: "但以理书 6 章",
+    verse: "我的神差遣使者，封住狮子的口，叫狮子不伤我。",
+    verseRef: "但以理书 6:22",
     shortStory: "但以理每天三次坚持向神祷告。坏人把他关进狮子坑，神差派天使封住狮子的口，大狮子都乖乖睡着啦！",
     questions: {
       sprout: {
@@ -267,6 +275,8 @@ const BIBLE_STORIES = [
     img: "story_jonah.jpg",
     hasRealArt: true,
     ref: "约拿书 1-3 章",
+    verse: "救恩出于耶和华。",
+    verseRef: "约拿书 2:9",
     shortStory: "约拿一开始不肯听神的话去尼尼微传道，结果掉进海里被一条大鱼吞进肚子。他在鱼肚里真心祷告悔改，大鱼就平安把他送到岸上！",
     questions: {
       sprout: {
@@ -302,8 +312,10 @@ const BIBLE_STORIES = [
     id: "david",
     title: "小大卫战胜巨人",
     img: "story_david.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "撒母耳记上 17 章",
+    verse: "你来攻击我，是靠着刀枪和铜戟；我来攻击你，是靠着万军之耶和华的名。",
+    verseRef: "撒母耳记上 17:45",
     shortStory: "高大的巨人歌利亚吓坏了士兵们，小小的牧羊童大卫却靠着对神的信心，只用机弦和一颗光滑小石子就打败了巨人！",
     questions: {
       sprout: {
@@ -339,8 +351,10 @@ const BIBLE_STORIES = [
     id: "nativity",
     title: "伯利恒马槽",
     img: "story_nativity.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "路加福音 2 章",
+    verse: "因今天在大卫的城里，为你们生了救主，就是主基督。",
+    verseRef: "路加福音 2:11",
     shortStory: "在明亮伯利恒之星的照耀下，救主耶稣降生在小小的马槽里。天使在夜空欢唱，牧羊人和博士们都欢喜来敬拜祂！",
     questions: {
       sprout: {
@@ -376,8 +390,10 @@ const BIBLE_STORIES = [
     id: "storm",
     title: "耶稣平静风浪",
     img: "story_storm.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "马可福音 4 章",
+    verse: "耶稣醒了，斥责风，向海说：「住了吧！静了吧！」风就止住，大大地平静了。",
+    verseRef: "马可福音 4:39",
     shortStory: "加利利海上突然刮起大风浪，门徒好害怕，赶紧叫醒在船尾睡觉的耶稣。耶稣只说了一句“住了吧，静了吧！”，大海立刻风平浪静！",
     questions: {
       sprout: {
@@ -413,8 +429,10 @@ const BIBLE_STORIES = [
     id: "loaves",
     title: "五饼二鱼",
     img: "story_loaves.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "约翰福音 6 章",
+    verse: "耶稣说：「我就是生命的粮。到我这里来的，必定不饿；信我的，永远不渴。」",
+    verseRef: "约翰福音 6:35",
     shortStory: "草地上有五千多人听道肚子饿了，一个小男孩开心地献出自己的五个饼和两条鱼。耶稣祝谢擘开，竟然喂饱了所有人，还剩十二大篮子！",
     questions: {
       sprout: {
@@ -450,8 +468,10 @@ const BIBLE_STORIES = [
     id: "samaritan",
     title: "好撒玛利亚人",
     img: "story_samaritan.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "路加福音 10 章",
+    verse: "你要尽心、尽性、尽力、尽意爱主——你的神；又要爱邻舍如同自己。",
+    verseRef: "路加福音 10:27",
     shortStory: "有个人在路上被抢受伤没人帮他，一位好心的撒玛利亚人停下来帮他包扎、扶他骑上自己的毛驴送去照顾。耶稣说我们要像他一样爱邻舍！",
     questions: {
       sprout: {
@@ -487,8 +507,10 @@ const BIBLE_STORIES = [
     id: "zacchaeus",
     title: "撒该爬上桑树",
     img: "story_zacchaeus.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "路加福音 19 章",
+    verse: "人子来，为要寻找、拯救失丧的人。",
+    verseRef: "路加福音 19:10",
     shortStory: "耶利哥的撒该个子矮矮的，挤不进人群，就欢喜地爬上大桑树想看耶稣。耶稣停在树下叫他的名字去他家作客，撒该感动得彻底改变，变成乐意分享的好人！",
     questions: {
       sprout: {
@@ -524,8 +546,10 @@ const BIBLE_STORIES = [
     id: "shepherd",
     title: "好牧人与迷失的小羊",
     img: "story_shepherd.jpg",
-    hasRealArt: false,
+    hasRealArt: true,
     ref: "路加福音 15 章",
+    verse: "我告诉你们，一个罪人悔改，在天上也要这样为他欢喜。",
+    verseRef: "路加福音 15:7",
     shortStory: "好牧人有一百只羊，哪怕只走丢了一只小小羊，祂也会翻山越岭把小羊找回来，欢欢喜喜地抱在怀里。每个小朋友都是天父最宝贝的小羊！",
     questions: {
       sprout: {

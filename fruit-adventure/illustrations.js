@@ -589,6 +589,29 @@ const FALLBACK_STORYBOOK_SVGS = {
  * @param {string} altText - 图片说明
  * @returns {string} HTML 字符串
  */
+let _faSvgUid = 0;
+function faScopeSvgIds(svgHtml) {
+  const p = `fasvg${++_faSvgUid}_`;
+  return svgHtml
+    .replace(/id="(wc-[^"]+)"/g, `id="${p}$1"`)
+    .replace(/url\(#(wc-[^)]+)\)/g, `url(#${p}$1)`);
+}
+
+const FA_REAL_ART_SET = new Set([
+  "story_creation.jpg",
+  "story_ark.jpg",
+  "story_redsea.jpg",
+  "story_daniel.jpg",
+  "story_jonah.jpg",
+  "story_david.jpg",
+  "story_nativity.jpg",
+  "story_storm.jpg",
+  "story_loaves.jpg",
+  "story_samaritan.jpg",
+  "story_zacchaeus.jpg",
+  "story_shepherd.jpg"
+]);
+
 function renderStorybookArtHTML(filename, altText = "圣经绘本插画") {
   const fallbackSvg = FALLBACK_STORYBOOK_SVGS[filename] || wrapStorybookSvg(`
     <rect width="800" height="450" fill="url(#wc-sky-warm)"/>
@@ -597,16 +620,22 @@ function renderStorybookArtHTML(filename, altText = "圣经绘本插画") {
     ${drawCuteLamb(400, 315, 1.3)}
   `);
 
-  return `
-    <div class="storybook-art-frame">
-      <img
+  const scopedSvg = faScopeSvgIds(fallbackSvg);
+  const safeAlt = String(altText || "").replace(/"/g, "&quot;");
+  const imgTag = FA_REAL_ART_SET.has(filename)
+    ? `<img
         class="storybook-real-img"
         src="assets/${filename}"
-        alt="${altText}"
+        alt="${safeAlt}"
         onload="this.classList.add('img-loaded'); if(this.nextElementSibling) this.nextElementSibling.style.display='none';"
         onerror="this.style.display='none';"
-      />
-      <div class="storybook-svg-fallback">${fallbackSvg}</div>
+      />`
+    : "";
+
+  return `
+    <div class="storybook-art-frame">
+      ${imgTag}
+      <div class="storybook-svg-fallback">${scopedSvg}</div>
     </div>
   `;
 }
